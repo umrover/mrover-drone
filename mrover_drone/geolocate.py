@@ -22,6 +22,8 @@ from scipy.spatial.transform import Rotation
 
 import numpy as np
 
+import pymap3d as pm
+
 
 
 # ---------------------------------------------------------------------------
@@ -202,7 +204,12 @@ def map_to_geodetic(point_map: np.ndarray, origin: GeoOrigin) -> tuple[float, fl
         (latitude_deg, longitude_deg, altitude_m), altitude in the same
         reference as origin.altitude_m.
     """
-    raise NotImplementedError
+    e,n,u = point_map
+    origlat = origin.latitude_deg
+    origlong = origin.longitude_deg
+    origheight = origin.altitude_m
+    lat, long, height = pm.enu2geodetic(e,n,u,origlat,origlong,origheight)
+    return float(lat), float(long), float(height)
 
 
 # ---------------------------------------------------------------------------
