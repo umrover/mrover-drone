@@ -213,6 +213,36 @@ def map_to_geodetic(point_map: np.ndarray, origin: GeoOrigin) -> tuple[float, fl
 
 
 # ---------------------------------------------------------------------------
+# Drone pose -> camera pose
+# ---------------------------------------------------------------------------
+
+# TODO: R_BODY_FROM_CAM, the 3x3 camera mount rotation (camera axes in body FLU).
+
+
+def camera_pose_from_drone(drone_position: np.ndarray, drone_orientation: np.ndarray) -> CameraPose:
+    """Turn the drone's pose (MAVROS /mavros/local_position/pose) into the camera's pose.
+
+    Args:
+        drone_position: (3,) drone position in map, metres, ENU.
+        drone_orientation: (4,) drone attitude quaternion, ROS order (x, y, z, w),
+            body frame FLU (x forward, y left, z up).
+
+    Returns:
+        CameraPose of the camera optical frame in map:
+        R_map_from_cam = R_map_from_body @ R_BODY_FROM_CAM.
+    """
+    # Each column represents where each camera axis points in drone direction. X coordinate points ot the right, y points back, and z points down.
+    # Drone coordinates are forward, left, up.
+    RBodyToCamPose = np.array([[0.0,-1.0,0.0],[-1.0,0.0,0.0],[0.0,0.0,-1.0]])
+    rot = Rotation.from_quat(drone_orientation)
+    R = rot.as_matrix()
+    RMapCam = R @ RBodyToCamPose
+    CamOrientation = Rotation.from_matrix(RMapCam).as_quat()
+    return CameraPose(position = drone_position, orientation = CamOrientation)
+
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -264,12 +294,12 @@ def calculate(
 if __name__ == "__main__":
     # Smoke test with placeholder values. Replace with a real calibration.
     intrinsics = CameraIntrinsics(
-        K=np.array([[300.0, 0.0, 360.0], [0.0, 300.0, 240.0], [0.0, 0.0, 1.0]]),
+        K=np.array([[285.0, 0.0, 360.0], [0.0, 285.0, 240.0], [0.0, 0.0, 1.0]]),
         D=np.zeros(4),
         width=720,
         height=480,
     )
-    pose = CameraPose(position=np.array([0.0, 0.0, 50.0]), orientation=np.array([0.0, 0.0, 0.0, 1.0]))
+    pose = CameraPose(position=np.array([0.0, 0.0, 50.0]), orientation=np.array([1.0, 0.0, 0.0, 0.0]))
     origin = GeoOrigin(latitude_deg=0.0, longitude_deg=0.0, altitude_m=0.0)
     ground = FlatGround(z_map=0.0)
 
