@@ -143,7 +143,12 @@ def back_project(undistorted: np.ndarray, intrinsics: CameraIntrinsics) -> np.nd
         (3,) unit vector in the camera optical frame
         (REP-103: x right, y down, z forward).
     """
-    raise NotImplementedError
+    
+    theta, beta = undistorted
+    dx = np.sin(Theta) * np.cos(Beta)
+    dy = np.sin(Theta) * np.sin(Beta)
+    dz = np.cos(Theta)
+    return np.array([dx,dy,dz])
 
 
 def camera_ray_to_map(
