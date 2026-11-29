@@ -18,7 +18,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from scipy.spatial.transform import Rotation
+
 import numpy as np
+
 
 
 # ---------------------------------------------------------------------------
@@ -143,8 +146,8 @@ def back_project(undistorted: np.ndarray, intrinsics: CameraIntrinsics) -> np.nd
         (3,) unit vector in the camera optical frame
         (REP-103: x right, y down, z forward).
     """
-    
-    theta, beta = undistorted
+
+    Theta, Beta = undistorted
     dx = np.sin(Theta) * np.cos(Beta)
     dy = np.sin(Theta) * np.sin(Beta)
     dz = np.cos(Theta)
@@ -162,7 +165,10 @@ def camera_ray_to_map(
     Note: check the quaternion order of whatever library you use
     (scipy.spatial.transform.Rotation takes x, y, z, w; some others take w first).
     """
-    raise NotImplementedError
+    rot = Rotation.from_quat(pose.orientation)
+    R = rot.as_matrix()
+    dmap  = R @ ray_camera
+    return pose.position, dmap
 
 
 def intersect_ground(
