@@ -182,7 +182,17 @@ def intersect_ground(
     Raises:
         GeolocationError: TODO list the cases where there is no usable hit.
     """
-    raise NotImplementedError
+    dx, dy, dz = direction
+    ox, oy, oz = origin
+    if(dz >= 0): raise GeolocationError("ray above horizon")
+    #This is the ground height within the map frame (matters to get AGL height)
+    zground = ground.z_map
+    t = (zground - oz) / dz
+    if(t<=0): raise GeolocationError("ground above camera")
+    if(t > config.max_range_m): raise GeolocationError("beyond max range")
+    p = origin + t * direction
+    return p
+
 
 
 def map_to_geodetic(point_map: np.ndarray, origin: GeoOrigin) -> tuple[float, float, float]:
