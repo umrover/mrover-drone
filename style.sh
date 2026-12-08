@@ -81,7 +81,7 @@ echo
 echo "Linting Python types with mypy ..."
 OLD_GLOBIGNORE="${GLOBIGNORE}"
 GLOBIGNORE="${GLOBIGNORE}:./**/*.launch.py:./**/launch/**"
-readonly PYTHON_LINT_FILES=( ./**/.py )
+readonly PYTHON_LINT_FILES=( ./**/*.py )
 GLOBIGNORE="${OLD_GLOBIGNORE}"
 
 if [ ${#PYTHON_LINT_FILES[@]} -gt 0 ]; then
