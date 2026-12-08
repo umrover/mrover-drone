@@ -1,10 +1,10 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rtcm_msgs/msg/message.hpp>
 
-#include <sys/socket.h>
-#include <netinet/in.h>
 #include <arpa/inet.h>
 #include <fcntl.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
 
 class RTKGSRelayNode : public rclcpp::Node {
 public:
@@ -23,25 +23,24 @@ public:
         inet_pton(AF_INET, drone_ip.c_str(), &drone_addr_.sin_addr);
 
         sub_ = this->create_subscription<rtcm_msgs::msg::Message>(
-            "rtcm", 10,
-            std::bind(&RTKGSRelayNode::rtcmCallback, this, std::placeholders::_1)
-        );
+                "rtcm", 10,
+                std::bind(&RTKGSRelayNode::rtcmCallback, this, std::placeholders::_1));
 
         RCLCPP_INFO(this->get_logger(), "Relaying 'rtcm' -> UDP to %s:%d",
-            drone_ip.c_str(), udp_port);
+                    drone_ip.c_str(), udp_port);
     }
 
     ~RTKGSRelayNode() override {
-        if ( socket_fd_ >= 0 ) close(socket_fd_);
+        if (socket_fd_ >= 0) close(socket_fd_);
     }
 
 private:
-    void rtcmCallback(const rtcm_msgs::msg::Message::SharedPtr msg) {
-        if ( socket_fd_ < 0 || msg->message.empty() ) return;
+    void rtcmCallback(rtcm_msgs::msg::Message::SharedPtr const msg) {
+        if (socket_fd_ < 0 || msg->message.empty()) return;
 
         // blast raw RTCM bytes
         sendto(socket_fd_, msg->message.data(), msg->message.size(), 0,
-            (struct sockaddr*)&drone_addr_, sizeof(drone_addr_));
+               (struct sockaddr*) &drone_addr_, sizeof(drone_addr_));
     }
 
     int serial_fd_;
@@ -50,7 +49,7 @@ private:
     rclcpp::Subscription<rtcm_msgs::msg::Message>::SharedPtr sub_;
 };
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     rclcpp::init(argc, argv);
     rclcpp::spin(std::make_shared<RTKGSRelayNode>());
     rclcpp::shutdown();

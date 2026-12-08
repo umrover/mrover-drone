@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
 from rtcm_msgs.msg import Message as RTCMMessage
+
 
 class MockLocalizationNode(Node):
     def __init__(self):
@@ -21,6 +21,7 @@ class MockLocalizationNode(Node):
         self.publisher_.publish(msg)
         self.get_logger().info(f"Published {len(msg.message)} RTCM bytes to 'rtcm'\n")
 
+
 def main(args=None):
     rclpy.init(args=args)
     node = MockLocalizationNode()
@@ -31,6 +32,7 @@ def main(args=None):
     finally:
         node.destroy_node()
         rclpy.shutdown()
+
 
 if __name__ == "__main__":
     main()
