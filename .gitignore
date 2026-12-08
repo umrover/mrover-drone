@@ -60,3 +60,4 @@ venv/
 .venv/
 .cache/
 .ruff_cache/
+.mypy_cache/
