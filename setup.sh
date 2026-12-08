@@ -38,6 +38,7 @@ echo "Creating Python virtual env..."
 if [ ! -d "${SCRIPT_DIR}/.venv" ]; then
     python3 -m venv --system-site-packages "${SCRIPT_DIR}/.venv"
 fi
+# shellcheck source=/dev/null
 source "${SCRIPT_DIR}/.venv/bin/activate"
 
 pip install --upgrade pip
@@ -54,6 +55,7 @@ fi
 rosdep update
 # turn off u flag because setup.bash has some unset values
 set +u
+# shellcheck source=/dev/null
 source /opt/ros/jazzy/setup.bash
 set -u
 rosdep install --from-paths "${base_paths[@]}" --ignore-src -r -y
