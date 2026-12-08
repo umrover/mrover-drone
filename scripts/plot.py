@@ -35,11 +35,14 @@ def close_current_segments(current_seg, segments_by_fix):
             current_seg[ft] = {"lats": [], "lons": []}
 
 
+# single segment holds list of float coords (lats, lons)
+Segment = dict[str, list[float]]
+
 for tlog_path in tlog_files:
     # splitting prevents mixing takeoff and landing spots if drone flew in between
-    segments_by_fix = {ft: [] for ft in FIX_LABELS}
+    segments_by_fix: dict[int, list[Segment]] = {ft: [] for ft in FIX_LABELS}
     # store lat/lon lists separately for each fix type
-    current_seg = {ft: {"lats": [], "lons": []} for ft in FIX_LABELS}
+    current_seg: dict[int, Segment] = {ft: {"lats": [], "lons": []} for ft in FIX_LABELS}
     was_stationary = False
 
     is_armed = False
@@ -181,7 +184,7 @@ print(f"\n{'Log File':<28} | {'Fix Type':<10} | {'Points':>6} | {'CEP (50%)':>10
 print("-" * 86)
 
 fix_order = {label: ft for ft, label in FIX_LABELS.items()}
-for r in sorted(results, key=lambda r: (fix_order.get(r["fix"], 99), r["file"])):
+for r in sorted(results, key=lambda r: (fix_order.get(str(r["fix"]), 99), r["file"])):
     print(f"{r['file']:<28} | {r['fix']:<10} | {r['n']:>6} | {r['cep']:>10} | {r['r95']:>10} | {r['status']}")
 
 saved_count = sum(1 for r in results if r["status"] == "SAVED")
