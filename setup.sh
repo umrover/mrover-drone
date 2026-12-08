@@ -24,7 +24,7 @@ for dir in "${SCRIPT_DIR}"/deps/*; do
     base_paths+=("$dir")
 done
 
-echo "[2/5] Installing system dependecies..."
+echo "[2/5] Installing system dependencies..."
 sudo apt-get update
 sudo apt-get install -y \
     ninja-build \
