@@ -58,12 +58,10 @@ jobs:
 
       # only checkout 2 submodules we actually build
       - name: Checkout ROS2 submodules
-        working-directory: ros2_ws/src/mrover_drone
         run: git submodule update --init deps/px4_msgs deps/px4-ros2-interface-lib
       
       - name: Compute submodule hash
         id: submodule-hash
-        working-directory: ros2_ws/src/mrover_drone
         run: echo "hash=$(git submodule status deps/px4_msgs deps/px4-ros2-interface-lib | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
     
       - name: Cache compiled ROS2 deps
@@ -89,7 +87,6 @@ jobs:
             --dependency-types build --dependency-types buildtool --dependency-types build_export
       
       - name: Build drone packages
-        working-directory: ros2_ws/src/mrover_drone
         run: |
           source /opt/ros/jazzy/setup.bash
           ./build.sh Release
