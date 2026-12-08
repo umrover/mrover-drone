@@ -56,7 +56,7 @@ readonly CPP_FILES=(
 
 echo "Style checking C++ ..."
 if [ ${#CPP_FILES[@]} -gt 0 ]; then
-  "${CLANG_FORMAT_PATH}" "${CLANG_FORMAT_ARGS[@]}" -i "${CPP_FILES[@]}"
+  "${CLANG_FORMAT_PATH}" "${CLANG_FORMAT_ARGS[@]}" "${CPP_FILES[@]}"
 fi
 echo "Done"
 
