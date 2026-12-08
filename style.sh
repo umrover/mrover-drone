@@ -80,8 +80,8 @@ if command -v shellcheck &> /dev/null; then
   echo
   echo "Linting bash scripts with shellcheck ..."
   # SC2155 is separate declaration and command.
-  # only checking style.sh; there are errors in some old sh files
-  shellcheck --shell=bash --exclude=SC2155 ./style.sh
+  # there are errors in some old sh files
+  shellcheck --shell=bash --exclude=SC2155 ./style.sh ./build.sh ./setup.sh
   echo "Done"
 fi
 
