@@ -1,6 +1,7 @@
 from pathlib import Path
-import numpy as np
+
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.ticker import MaxNLocator
 from pymavlink import mavutil
 
@@ -25,6 +26,15 @@ FIX_LABELS = {
 tlog_files = sorted(telemetry_dir.glob("*.tlog"))
 print(f"Found {len(tlog_files)} .tlog files in {telemetry_dir}\n")
 
+
+def close_current_segments(current_seg, segments_by_fix):
+    """Save any non-empty active segments and start a new one."""
+    for ft in FIX_LABELS:
+        if len(current_seg[ft]["lats"]) > 0:
+            segments_by_fix[ft].append(current_seg[ft])
+            current_seg[ft] = {"lats": [], "lons": []}
+
+
 for tlog_path in tlog_files:
     # splitting prevents mixing takeoff and landing spots if drone flew in between
     segments_by_fix = {ft: [] for ft in FIX_LABELS}
@@ -34,14 +44,7 @@ for tlog_path in tlog_files:
 
     is_armed = False
     seen_vehicle_heartbeat = False
-    landed_state = None # EXTENDED_SYS_STATE: 1 = ON_GROUND, 2 = IN_AIR, 3 = TAKEOFF, 4 = LANDING
-
-    def close_current_segments():
-        """Save any non-empty active segments and start a new one."""
-        for ft in FIX_LABELS:
-            if len(current_seg[ft]["lats"]) > 0:
-                segments_by_fix[ft].append(current_seg[ft])
-                current_seg[ft] = {"lats": [], "lons": []}
+    landed_state = None  # EXTENDED_SYS_STATE: 1 = ON_GROUND, 2 = IN_AIR, 3 = TAKEOFF, 4 = LANDING
 
     try:
         mlog = mavutil.mavlink_connection(str(tlog_path))
@@ -63,7 +66,7 @@ for tlog_path in tlog_files:
                 landed_state = msg.landed_state
                 # if drone no longer on ground, close current segments
                 if landed_state != 1 and was_stationary:
-                    close_current_segments()
+                    close_current_segments(current_seg, segments_by_fix)
                     was_stationary = False
 
             elif msg_type == "GPS_RAW_INT":
@@ -71,10 +74,10 @@ for tlog_path in tlog_files:
                     continue
 
                 if landed_state is not None:
-                    on_ground = (landed_state == 1)
+                    on_ground = landed_state == 1
                 else:
-                    on_ground = (seen_vehicle_heartbeat and not is_armed)
-                
+                    on_ground = seen_vehicle_heartbeat and not is_armed
+
                 # msg.vel is groundspeed in cm/s (65535 = unknown); < 30 cm/s filters out walking/carrying
                 max_vel = 10 if msg.fix_type in (5, 6) else 30  # 10 cm/s for RTK, 30 cm/s for 3D/DGPS
                 not_walking = (msg.vel < max_vel) or (msg.vel == 65535)
@@ -86,12 +89,12 @@ for tlog_path in tlog_files:
                         current_seg[msg.fix_type]["lons"].append(msg.lon / 1e7)
                 elif was_stationary:
                     # drone started moving/flying: close segment so next stationary segment starts new one
-                    close_current_segments()
+                    close_current_segments(current_seg, segments_by_fix)
                     was_stationary = False
 
-        close_current_segments()
-    
-    except Exception as e:
+        close_current_segments(current_seg, segments_by_fix)
+
+    except Exception as e:  # noqa: BLE001
         print(f"[Error] {tlog_path.name}: {e}")
         results.append({"fix": "-", "n": 0, "cep": "-", "r95": "-", "file": tlog_path.name, "status": f"ERROR: {e}"})
         continue
@@ -131,11 +134,13 @@ for tlog_path in tlog_files:
         cep = cep * scale
         r95 = r95 * scale
 
-        fig, ax = plt.subplots(figsize=(7.5,7.5))
+        fig, ax = plt.subplots(figsize=(7.5, 7.5))
         ax.scatter(x, y, s=18, alpha=0.6, label=f"Fixes (n={len(radii)})")
 
         ax.add_patch(plt.Circle((0, 0), cep, color="green", fill=False, lw=2, label=f"CEP (50%): {cep:.3f}{unit}"))
-        ax.add_patch(plt.Circle((0, 0), r95, color="red", fill=False, lw=2, linestyle="--", label=f"R95 (95%): {r95:.3f}{unit}"))
+        ax.add_patch(
+            plt.Circle((0, 0), r95, color="red", fill=False, lw=2, linestyle="--", label=f"R95 (95%): {r95:.3f}{unit}")
+        )
 
         # force symmetric square limits around (0,0)
         lim = max(np.max(np.abs(x)), np.max(np.abs(y)), r95, 1e-6) * 1.15
@@ -150,7 +155,7 @@ for tlog_path in tlog_files:
         ax.axhline(0, color="gray", lw=0.6)
         ax.set_xlabel(f"East error from mean ({unit})")
         ax.set_ylabel(f"North error from mean ({unit})")
-        ax.set_title(f"Stationary {label.replace("_"," ")} precision - {tlog_path.name}", pad=35)
+        ax.set_title(f"Stationary {label.replace('_', ' ')} precision - {tlog_path.name}", pad=35)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=3, frameon=True)
         ax.grid(True, linestyle=":", alpha=0.5)
 
@@ -158,14 +163,16 @@ for tlog_path in tlog_files:
         fig.savefig(out_file, dpi=150, bbox_inches="tight")
         plt.close(fig)
 
-        results.append({
-            "fix": label,
-            "file": tlog_path.name,
-            "n": len(radii),
-            "cep": f"{cep:.2f} {unit}",
-            "r95": f"{r95:.2f} {unit}",
-            "status": "SAVED",
-        })
+        results.append(
+            {
+                "fix": label,
+                "file": tlog_path.name,
+                "n": len(radii),
+                "cep": f"{cep:.2f} {unit}",
+                "r95": f"{r95:.2f} {unit}",
+                "status": "SAVED",
+            }
+        )
 
         print(f"[SAVED] {out_file.name} | n={len(radii)}, CEP={cep:.3f}{unit}, R95={r95:.3f}{unit}")
 

@@ -1,9 +1,9 @@
-#include <rclcpp/rclcpp.hpp>
 #include <mavros_msgs/msg/rtcm.hpp>
+#include <rclcpp/rclcpp.hpp>
 
-#include <sys/socket.h>
-#include <netinet/in.h>
 #include <fcntl.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
 
 class RTKReceiverNode : public rclcpp::Node {
 public:
@@ -28,10 +28,10 @@ public:
         sockaddr_in server_addr{};
         server_addr.sin_family = AF_INET;
         server_addr.sin_addr.s_addr = INADDR_ANY; // all network cards
-        server_addr.sin_port = htons(udp_port); // convert 13370 to network byte order
+        server_addr.sin_port = htons(udp_port);   // convert 13370 to network byte order
 
         // claim port 13370
-        if (bind(socket_fd_, (struct sockaddr*)&server_addr, sizeof(server_addr)) < 0) {
+        if (bind(socket_fd_, (struct sockaddr*) &server_addr, sizeof(server_addr)) < 0) {
             RCLCPP_ERROR(this->get_logger(), "Failed to bind UDP socket to port %d\n", udp_port);
             return;
         }
@@ -40,9 +40,8 @@ public:
 
         // fast polling
         timer_ = this->create_wall_timer(
-            std::chrono::milliseconds(20),
-            std::bind(&RTKReceiverNode::readAndPublish, this)
-        );
+                std::chrono::milliseconds(20),
+                std::bind(&RTKReceiverNode::readAndPublish, this));
     }
 
     ~RTKReceiverNode() override {
@@ -75,7 +74,7 @@ private:
     rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     rclcpp::init(argc, argv);
     rclcpp::spin(std::make_shared<RTKReceiverNode>());
     rclcpp::shutdown();
