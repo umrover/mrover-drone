@@ -3,7 +3,7 @@
  * @file HearbeatNode.cpp
  */
 
-#include "HeartbeatNode.hpp"
+#include "drone_fc/HeartbeatNode.hpp"
 
 #include <chrono>
 
