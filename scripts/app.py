@@ -1,21 +1,30 @@
-#!/usr/bin/env python3
+import signal
 import sys
+from typing import Any
+
 import cv2
 import numpy as np
-
-from PyQt6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, 
-                             QVBoxLayout, QHBoxLayout, QListWidget, QFrame,
-                             QGraphicsView, QGraphicsScene, QSizePolicy)
-from PyQt6.QtGui import QImage, QPixmap, QPainter, QPen, QColor, QFont, QBrush, QPolygonF
-from PyQt6.QtCore import QTimer, Qt, pyqtSignal, QPointF
-
 import rclpy
-from rclpy.node import Node
 from geometry_msgs.msg import Point
-import signal
+from PyQt6.QtCore import QPointF, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor, QFont, QImage, QPainter, QPen, QPixmap, QPolygonF
+from PyQt6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QGraphicsScene,
+    QGraphicsView,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QPushButton,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
+from rclpy.node import Node
 
 USE_FAKE_STREAM = True
-CAMERA_INDEX = 4 # /dev/video4
+CAMERA_INDEX = 4  # /dev/video4
 
 DARK_THEME = """
 QWidget {
@@ -86,6 +95,7 @@ QLabel#RtkPill {
 }
 """
 
+
 # ==============================================================================
 # WAYPOINT CANVAS
 # ==============================================================================
@@ -94,6 +104,7 @@ class WaypointCanvas(QGraphicsView):
     Interactive 2D graphics canvas displaying frozen screenshot.
     Use Qt QGraphicsView scene graph to handle letterboxing, scaling, and aspect ratio.
     """
+
     point_added = pyqtSignal(float, float)
 
     def __init__(self):
@@ -130,8 +141,7 @@ class WaypointCanvas(QGraphicsView):
         pen_bracket = QPen(QColor("#00f0ff"), 2)
         bracket_len = 30
 
-        for bx, by, dx, dy in [(15, 15, 1, 1), (w - 15, 15, -1, 1), 
-                               (15, h - 15, 1, -1), (w - 15, h - 15, -1, -1)]:
+        for bx, by, dx, dy in [(15, 15, 1, 1), (w - 15, 15, -1, 1), (15, h - 15, 1, -1), (w - 15, h - 15, -1, -1)]:
             self.scene.addLine(bx, by, bx + (bracket_len * dx), by, pen_bracket)
             self.scene.addLine(bx, by, bx, by + (bracket_len * dy), pen_bracket)
 
@@ -163,9 +173,10 @@ class WaypointCanvas(QGraphicsView):
                     self.scene.addLine(prev_x, prev_y, x, y, pen_line)
 
                 # draw diamond marker
-                d_size = 10 # diamond radius
-                diamond = QPolygonF([QPointF(x, y - d_size), QPointF(x + d_size, y),
-                                     QPointF(x, y + d_size), QPointF(x - d_size, y)])
+                d_size = 10  # diamond radius
+                diamond = QPolygonF(
+                    [QPointF(x, y - d_size), QPointF(x + d_size, y), QPointF(x, y + d_size), QPointF(x - d_size, y)]
+                )
                 # amber diamond with translucent fill
                 self.scene.addPolygon(diamond, QPen(QColor("#f59e0b"), 2), QBrush(QColor(245, 158, 11, 40)))
 
@@ -186,6 +197,7 @@ class WaypointCanvas(QGraphicsView):
         if self.pixmap_item:
             self.set_frame(self.pixmap_item.pixmap())
 
+
 # ==============================================================================
 # WINDOW 1: LIVE VTX OPERATOR (MONITOR 1)
 # ==============================================================================
@@ -194,6 +206,7 @@ class LiveFeedWindow(QWidget):
     Live video stream for primary operator on Monitor 1.
     Renders live VTX stream at 30 fps and provides capture trigger.
     """
+
     # send raw numpy image array
     frame_captured = pyqtSignal(np.ndarray)
 
@@ -207,10 +220,15 @@ class LiveFeedWindow(QWidget):
         ribbon = QHBoxLayout()
         ribbon.addWidget(QLabel("RECON::NADIR_CAM"))
         ribbon.addStretch()
-        p1 = QLabel("LINK::900MHz 99%"); p1.setObjectName("TelemetryPill")
-        p2 = QLabel("RTK::FIX [0.02m]"); p2.setObjectName("RtkPill")
-        p3 = QLabel("VTX::1.280GHz"); p3.setObjectName("TelemetryPill")
-        ribbon.addWidget(p1); ribbon.addWidget(p2); ribbon.addWidget(p3)
+        p1 = QLabel("LINK::900MHz 99%")
+        p1.setObjectName("TelemetryPill")
+        p2 = QLabel("RTK::FIX [0.02m]")
+        p2.setObjectName("RtkPill")
+        p3 = QLabel("VTX::1.280GHz")
+        p3.setObjectName("TelemetryPill")
+        ribbon.addWidget(p1)
+        ribbon.addWidget(p2)
+        ribbon.addWidget(p3)
 
         # main video display label
         self.video_label = QLabel()
@@ -242,7 +260,7 @@ class LiveFeedWindow(QWidget):
         """Reads frame from camera/video file, draw overlays, and update display."""
         ret, frame = self.cap.read()
         if not ret:
-            self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0) # rewind video
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # rewind video
             ret, frame = self.cap.read()
             # guard against read errors or missing files
             if not ret:
@@ -261,9 +279,14 @@ class LiveFeedWindow(QWidget):
         pix = QPixmap.fromImage(q_img)
 
         # render pixmap scaled to label's current size
-        self.video_label.setPixmap(pix.scaled(
-            self.video_label.width(), self.video_label.height(), 
-            Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        self.video_label.setPixmap(
+            pix.scaled(
+                self.video_label.width(),
+                self.video_label.height(),
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+        )
 
     def capture(self):
         """Takes a snapshot of current frame and broadcast to Window 2."""
@@ -274,6 +297,7 @@ class LiveFeedWindow(QWidget):
         """Allows operator to press SPACEBAR"""
         if event.key() == Qt.Key.Key_Space:
             self.capture()
+
 
 # ==============================================================================
 # WINDOW 2: WAYPOINT SELECTOR (MONITOR 2)
@@ -362,7 +386,7 @@ class WaypointWindow(QWidget):
             msg.y = float(y)
             msg.z = float(idx + 1)
             self.ros_node.waypoint_pub.publish(msg)
-            self.ros_node.get_logger().info(f"Published: WP {idx+1} (X={x:.1f}, Y={y:.1f})")
+            self.ros_node.get_logger().info(f"Published: WP {idx + 1} (X={x:.1f}, Y={y:.1f})")
 
         # update UI confirmation
         count = len(self.canvas.points)
@@ -383,19 +407,20 @@ class WaypointWindow(QWidget):
         elif event.key() == Qt.Key.Key_Escape:
             self.clear_all()
 
+
 def main():
     rclpy.init()
-    ros_node = Node("app")
+    ros_node: Any = Node("app")
     ros_node.waypoint_pub = ros_node.create_publisher(Point, "/drone/clicked_waypoint", 10)
 
     if USE_FAKE_STREAM:
-        print(f"[INFO] Starting with sample aerial stream...")
+        print("[INFO] Starting with sample aerial stream...")
         cap = cv2.VideoCapture("sample_footage_1280_720_60fps.mp4")
     else:
         print(f"[INFO] Connecting to /dev/video{CAMERA_INDEX}...")
         # intialize camera
         cap = cv2.VideoCapture(CAMERA_INDEX)
-        cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
+        cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
@@ -406,6 +431,7 @@ def main():
     def sigint_handler(*args):
         print("\n[INFO] Shutting down...")
         app.quit()
+
     signal.signal(signal.SIGINT, sigint_handler)
 
     # create windows
@@ -434,6 +460,7 @@ def main():
     ros_node.destroy_node()
     rclpy.shutdown()
     sys.exit(exit_code)
+
 
 if __name__ == "__main__":
     main()

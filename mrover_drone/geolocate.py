@@ -18,13 +18,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from scipy.spatial.transform import Rotation
-
 import numpy as np
-
 import pymap3d as pm
-
-
+from scipy.spatial.transform import Rotation
 
 # ---------------------------------------------------------------------------
 # Inputs and outputs
@@ -120,25 +116,37 @@ def undistort_pixel(u: float, v: float, intrinsics: CameraIntrinsics) -> np.ndar
     # This gives the y offset in radians from the center (defining a ray)
     y = (v - intrinsics.K[1][2]) / intrinsics.K[1][1]
 
-    #Calculate this now as one angle that the points share.
-    ThetaD = np.sqrt(x ** 2 + y ** 2)
-    Theta = ThetaD 
+    # Calculate this now as one angle that the points share.
+    ThetaD = np.sqrt(x**2 + y**2)
+    Theta = ThetaD
 
     for _ in range(20):
-        fTheta = Theta + intrinsics.D[0] * Theta ** 3 + intrinsics.D[1] * Theta ** 5 + intrinsics.D[2] * Theta ** 7 + intrinsics.D[3] * Theta ** 9 - ThetaD
-        fPrimeTheta = 1 + 3 * intrinsics.D[0] * Theta ** 2 + 5 * intrinsics.D[1] * Theta ** 4 + 7 * intrinsics.D[2] * Theta ** 6 + 9 * intrinsics.D[3] * Theta ** 8
-        if(fPrimeTheta <= 0): 
+        fTheta = (
+            Theta
+            + intrinsics.D[0] * Theta**3
+            + intrinsics.D[1] * Theta**5
+            + intrinsics.D[2] * Theta**7
+            + intrinsics.D[3] * Theta**9
+            - ThetaD
+        )
+        fPrimeTheta = (
+            1
+            + 3 * intrinsics.D[0] * Theta**2
+            + 5 * intrinsics.D[1] * Theta**4
+            + 7 * intrinsics.D[2] * Theta**6
+            + 9 * intrinsics.D[3] * Theta**8
+        )
+        if fPrimeTheta <= 0:
             raise GeolocationError("Lens model invalid at this pixel")
         step = fTheta / fPrimeTheta
         Theta = Theta - step
-        if(abs(step) < 1e-12):
-                    break
+        if abs(step) < 1e-12:
+            break
         # This means we could still return an inaccurate value. For now, I'll ignore this since it's most likely just not as accurate as it could be.
-    
-    # Define beta, the other angle needed for our ray. (Calc3 :sob:)
-    Beta = np.arctan2(y,x)
-    return np.array([Theta, Beta])
 
+    # Define beta, the other angle needed for our ray. (Calc3 :sob:)
+    Beta = np.arctan2(y, x)
+    return np.array([Theta, Beta])
 
 
 def back_project(undistorted: np.ndarray, intrinsics: CameraIntrinsics) -> np.ndarray:
@@ -153,12 +161,10 @@ def back_project(undistorted: np.ndarray, intrinsics: CameraIntrinsics) -> np.nd
     dx = np.sin(Theta) * np.cos(Beta)
     dy = np.sin(Theta) * np.sin(Beta)
     dz = np.cos(Theta)
-    return np.array([dx,dy,dz])
+    return np.array([dx, dy, dz])
 
 
-def camera_ray_to_map(
-    ray_camera: np.ndarray, pose: CameraPose
-) -> tuple[np.ndarray, np.ndarray]:
+def camera_ray_to_map(ray_camera: np.ndarray, pose: CameraPose) -> tuple[np.ndarray, np.ndarray]:
     """Stage 3: express the ray in `map`.
 
     Returns:
@@ -169,13 +175,11 @@ def camera_ray_to_map(
     """
     rot = Rotation.from_quat(pose.orientation)
     R = rot.as_matrix()
-    dmap  = R @ ray_camera
+    dmap = R @ ray_camera
     return pose.position, dmap
 
 
-def intersect_ground(
-    origin: np.ndarray, direction: np.ndarray, ground: FlatGround, config: Config
-) -> np.ndarray:
+def intersect_ground(origin: np.ndarray, direction: np.ndarray, ground: FlatGround, config: Config) -> np.ndarray:
     """Stage 4: find where the ray meets the ground.
 
     Returns:
@@ -184,17 +188,19 @@ def intersect_ground(
     Raises:
         GeolocationError: TODO list the cases where there is no usable hit.
     """
-    dx, dy, dz = direction
-    ox, oy, oz = origin
-    if(dz >= 0): raise GeolocationError("ray above horizon")
-    #This is the ground height within the map frame (matters to get AGL height)
+    _dx, _dy, dz = direction
+    _ox, _oy, oz = origin
+    if dz >= 0:
+        raise GeolocationError("ray above horizon")
+    # This is the ground height within the map frame (matters to get AGL height)
     zground = ground.z_map
     t = (zground - oz) / dz
-    if(t<=0): raise GeolocationError("ground above camera")
-    if(t > config.max_range_m): raise GeolocationError("beyond max range")
+    if t <= 0:
+        raise GeolocationError("ground above camera")
+    if t > config.max_range_m:
+        raise GeolocationError("beyond max range")
     p = origin + t * direction
     return p
-
 
 
 def map_to_geodetic(point_map: np.ndarray, origin: GeoOrigin) -> tuple[float, float, float]:
@@ -204,11 +210,11 @@ def map_to_geodetic(point_map: np.ndarray, origin: GeoOrigin) -> tuple[float, fl
         (latitude_deg, longitude_deg, altitude_m), altitude in the same
         reference as origin.altitude_m.
     """
-    e,n,u = point_map
+    e, n, u = point_map
     origlat = origin.latitude_deg
     origlong = origin.longitude_deg
     origheight = origin.altitude_m
-    lat, long, height = pm.enu2geodetic(e,n,u,origlat,origlong,origheight)
+    lat, long, height = pm.enu2geodetic(e, n, u, origlat, origlong, origheight)
     return float(lat), float(long), float(height)
 
 
@@ -233,13 +239,12 @@ def camera_pose_from_drone(drone_position: np.ndarray, drone_orientation: np.nda
     """
     # Each column represents where each camera axis points in drone direction. X coordinate points ot the right, y points back, and z points down.
     # Drone coordinates are forward, left, up.
-    RBodyToCamPose = np.array([[0.0,-1.0,0.0],[-1.0,0.0,0.0],[0.0,0.0,-1.0]])
+    RBodyToCamPose = np.array([[0.0, -1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, -1.0]])
     rot = Rotation.from_quat(drone_orientation)
     R = rot.as_matrix()
     RMapCam = R @ RBodyToCamPose
     CamOrientation = Rotation.from_matrix(RMapCam).as_quat()
-    return CameraPose(position = drone_position, orientation = CamOrientation)
-
+    return CameraPose(position=drone_position, orientation=CamOrientation)
 
 
 # ---------------------------------------------------------------------------

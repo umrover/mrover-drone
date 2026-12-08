@@ -1,14 +1,12 @@
 import numpy as np
 import pytest
-from scipy.spatial.transform import Rotation
-
 from geolocate import (
     CameraIntrinsics,
     CameraPose,
     Config,
     FlatGround,
-    GeoOrigin,
     GeolocationError,
+    GeoOrigin,
     back_project,
     calculate,
     camera_ray_to_map,
@@ -16,15 +14,14 @@ from geolocate import (
     map_to_geodetic,
     undistort_pixel,
 )
+from scipy.spatial.transform import Rotation
 
 CX, CY, F = 360.0, 240.0, 285.0
 K_FAKE = [0.05, -0.01, 0.002, -0.0005]  # made-up lens distortion
 
 
 def fake_camera(k=(0.0, 0.0, 0.0, 0.0)):
-    K = np.array([[F, 0.0, CX],
-                  [0.0, F, CY],
-                  [0.0, 0.0, 1.0]])
+    K = np.array([[F, 0.0, CX], [0.0, F, CY], [0.0, 0.0, 1.0]])
     return CameraIntrinsics(K=K, D=np.array(k), width=720, height=480)
 
 
@@ -62,12 +59,11 @@ def test_no_distortion_theta_equals_theta_d():
 def test_round_trip_with_distortion():
     theta_true = 0.8  # about 46 deg
     t2 = theta_true**2
-    theta_d = theta_true * (1 + K_FAKE[0]*t2 + K_FAKE[1]*t2**2
-                            + K_FAKE[2]*t2**3 + K_FAKE[3]*t2**4)
+    theta_d = theta_true * (1 + K_FAKE[0] * t2 + K_FAKE[1] * t2**2 + K_FAKE[2] * t2**3 + K_FAKE[3] * t2**4)
     v = CY + theta_d * F  # straight down in the image
     theta, beta = undistort_pixel(CX, v, fake_camera(K_FAKE))
     assert abs(theta - theta_true) < 1e-9
-    assert abs(beta - np.pi/2) < 1e-9  # downward means beta = 90 deg
+    assert abs(beta - np.pi / 2) < 1e-9  # downward means beta = 90 deg
 
 
 def test_bad_lens_raises():
@@ -181,8 +177,7 @@ def test_camera_below_ground_raises():
 def test_beyond_max_range_raises():
     a = np.radians(87)  # near the image corner: hit is about 955 m away
     with pytest.raises(GeolocationError):
-        intersect_ground(CAMERA_50M, np.array([np.sin(a), 0.0, -np.cos(a)]), GROUND_0,
-                         Config(max_range_m=100.0))
+        intersect_ground(CAMERA_50M, np.array([np.sin(a), 0.0, -np.cos(a)]), GROUND_0, Config(max_range_m=100.0))
 
 
 # ---------------------------------------------------------------------------
@@ -283,7 +278,7 @@ def test_one_bad_pixel_does_not_stop_the_others():
 # Positive pitch about the left (y) axis tips the nose down.
 # ---------------------------------------------------------------------------
 
-import geolocate  # noqa: E402  (module import so a missing function fails only these tests)
+import geolocate
 
 DRONE_50M = np.array([0.0, 0.0, 50.0])
 Q_LEVEL_FACING_EAST = np.array([0.0, 0.0, 0.0, 1.0])
@@ -331,4 +326,5 @@ def test_nose_down_drone_end_to_end():
     pose = geolocate.camera_pose_from_drone(DRONE_50M, Q_NOSE_DOWN_10_FACING_NORTH)
     (r,) = calculate([(CX, CY)], fake_camera(), pose, ORIGIN, GROUND_0)
     assert r.valid, r.invalid_reason
+    assert r.position_map is not None
     assert np.allclose(r.position_map, [0, -8.82, 0], atol=0.01)  # behind = South
