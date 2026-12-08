@@ -8,6 +8,7 @@
   <license>GPL-3.0</license>
 
   <depend>rclcpp</depend>
+  <depend>mavros_msgs</depend>
   <depend>px4_msgs</depend>
   <depend>mavros_msgs</depend>
 
