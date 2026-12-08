@@ -6,18 +6,15 @@
   <maintainer email="mrmcmah@umich.edu">Mason McMahon</maintainer>
   <description>PX4 SITL simulation package for Gazebo and ROS 2 bridge.</description>
   <license>Apache-2.0</license>
-
   
   <!-- ROS2 dependencies -->
   <depend>rclpy</depend>
   <depend>launch</depend>
   <depend>launch_ros</depend>
   <depend>px4_msgs</depend>
-  <depend>gazebo_ros</depend>
+  <depend>ros_gz_sim</depend>
 
   <!-- Runtime -->
-  <exec_depend>micrortps_agent</exec_depend>
-  
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 <export>
