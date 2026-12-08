@@ -24,7 +24,7 @@ for dir in "${SCRIPT_DIR}"/deps/*; do
     base_paths+=("$dir")
 done
 
-echo "[2/5] Installing system & ROS2 Jazzy dependecies..."
+echo "[2/5] Installing system dependecies..."
 sudo apt-get update
 sudo apt-get install -y \
     ninja-build \
@@ -32,11 +32,7 @@ sudo apt-get install -y \
     clang-format-18 \
     shellcheck \
     python3-rosdep \
-    python3-pip \
-    ros-jazzy-mavros \
-    ros-jazzy-mavros-extras \
-    ros-jazzy-mavros-msgs \
-    ros-jazzy-rtcm-msgs
+    python3-pip
 
 echo "Creating Python virtual env..."
 if [ ! -d "${SCRIPT_DIR}/.venv" ]; then

@@ -82,11 +82,11 @@ jobs:
       - name: Install colcon & ros deps
         run: |
           apt-get update
-          apt-get install -y \
-            python3-colcon-common-extensions \
-            ninja-build \
-            ros-jazzy-mavros-msgs \
-            ros-jazzy-rtcm-msgs
+          apt-get install -y python3-colcon-common-extensions python3-rosdep ninja-build
+          [ -f /etc/ros/rosdep/sources.list.d/20-default.list ] || rosdep init
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths . --ignore-src -y --rosdistro jazzy \
+            --dependency-types build --dependency-types buildtool --dependency-types build_export
       
       - name: Build drone packages
         working-directory: ros2_ws/src/mrover_drone
