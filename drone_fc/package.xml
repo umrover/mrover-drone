@@ -8,7 +8,11 @@
   <license>GPL-3.0</license>
 
   <depend>rclcpp</depend>
+<<<<<<< HEAD
   <depend>mavros_msgs</depend>
+=======
+  <depend>px4_msgs</depend>
+>>>>>>> c830a308be90df0b99e4e89b92a469475bbe6f2e
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

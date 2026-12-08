@@ -60,3 +60,5 @@ venv/
 .venv/
 .cache/
 .ruff_cache/
+.mypy_cache/
+compile_commands.json

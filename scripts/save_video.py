@@ -4,6 +4,7 @@ from datetime import datetime
 
 import cv2 as cv
 
+device: str | int
 if len(sys.argv) > 1:
     arg = sys.argv[1]
 
