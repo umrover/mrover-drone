@@ -47,6 +47,8 @@ CLANG_FORMAT_PATH=$(find_executable clang-format-18 "18.1" "sudo apt install cla
 readonly CLANG_FORMAT_PATH
 RUFF_PATH=$(find_executable ruff "0.17.5" "pip install ruff==0.17.5")
 readonly RUFF_PATH
+MYPY_PATH=$(find_executable mypy "1.11.2" "pip install mypy==1.11.2")
+readonly MYPY_PATH
 
 ## Run checks
 
@@ -73,6 +75,17 @@ else
 
   echo "Formatting Python with ruff format ..."
   "${RUFF_PATH}" format --check --diff .
+fi
+
+echo
+echo "Linting Python types with mypy ..."
+OLD_GLOBIGNORE="${GLOBIGNORE}"
+GLOBIGNORE="${GLOBIGNORE}:./**/*.launch.py:./**/launch/**"
+readonly PYTHON_LINT_FILES=( ./**/.py )
+GLOBIGNORE="${OLD_GLOBIGNORE}"
+
+if [ ${#PYTHON_LINT_FILES[@]} -gt 0 ]; then
+  "${MYPY_PATH}" --config-file="${SCRIPT_DIR}/pyproject.toml" "${PYTHON_LINT_FILES[@]}"
 fi
 echo "Done"
 
