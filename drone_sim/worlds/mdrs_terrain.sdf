@@ -157,63 +157,60 @@
     <gravity>0 0 -9.8</gravity>
     <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
     <atmosphere type="adiabatic"/>
+    
     <scene>
       <sky>
         <clouds>
           <speed>12</speed>
         </clouds>
       </sky>
-      <grid>true</grid>
+      <grid>false</grid>
       <ambient>0.5 0.5 0.5 0.3</ambient>
       <background>0.3 0.3 0.3 0.3</background>
       <shadows>true</shadows>
     </scene>
+
     <model name="ground_plane">
       <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
       <link name="body">
         <visual name="visual">
-          <pose>0 0 -50 0 -0 0</pose>
-          <cast_shadows>false</cast_shadows>
+          <pose>0 0 0 0 0 0</pose>
+          <cast_shadows>true</cast_shadows>
           <geometry>
             <mesh>
-              <uri>model://terrain/mdrs_terrain.dae</uri>
-
-              <scale> 5 5 10</scale>
-              
+              <uri>model://terrain/mdrs_terrain_visual.glb</uri>
+              <scale>1 1 1</scale>
             </mesh>
           </geometry>
           <material>
-
-            <ambient>0.53 0.23 0.21 1</ambient>
-            <diffuse>0.53 0.23 0.21 1</diffuse>
-            <specular>0.53 0.23 0.21 1</specular>
-            <!-- <script>
-              <uri>model://terrain_1/media/scripts</uri>
-              <uri>model://terrain_1/media/Textures</uri>
-              <name>RepeatedGrass/Diffuse</name>
-            </script> -->
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>model://terrain/rocky_trail_diff_4k.png</albedo_map>
+                <normal_map>model://terrain/rocky_trail_nor_gl_4k.png</normal_map>
+                <roughness>0.95</roughness>
+                <metalness>0.0</metalness>
+              </metal>
+            </pbr>
           </material>
         </visual>
+
         <collision name="collision">
-
-          <pose>0 0 -50 0 -0 0</pose>
+          <pose>0 0 0 0 0 0</pose>
           <geometry>
-<!-- 
-            <plane>
-              <normal>0 0 1</normal>
-              <size> 1 1</size>
-            </plane> -->
-
             <mesh>
-              <uri>model://terrain/mdrs_terrain.dae</uri>
-              <scale>5 5 10</scale>
+              <uri>model://terrain/mdrs_terrain_collision.glb</uri>
+              <scale>1 1 1</scale>
             </mesh>
           </geometry>
           <surface>
             <friction>
               <ode>
-                <mu>0.6</mu>
-                <mu2>0.6</mu2>
+                <mu>0.8</mu>
+                <mu2>0.8</mu2>
               </ode>
             </friction>
             <bounce/>
@@ -226,23 +223,10 @@
             </contact>
           </surface>
         </collision>
-        <inertial>
-          <pose>0 0 0 0 -0 0</pose>
-          <mass>1</mass>
-          <inertia>
-            <ixx>1</ixx>
-            <ixy>0</ixy>
-            <ixz>0</ixz>
-            <iyy>1</iyy>
-            <iyz>0</iyz>
-            <izz>1</izz>
-          </inertia>
-        </inertial>
-        <enable_wind>false</enable_wind>
       </link>
-      <pose>0 0 0 0 -0 0</pose>
       <self_collide>false</self_collide>
     </model>
+
     <light name="sunUTC" type="directional">
       <pose>0 0 500 0 -0 0</pose>
       <cast_shadows>true</cast_shadows>
@@ -262,19 +246,7 @@
         <falloff>0</falloff>
       </spot>
     </light>
-    <light type="directional" name="sun_2">
-      <cast_shadows>true</cast_shadows>
-      <pose>200 200 200 0 0 0</pose>
-      <diffuse>0.5 0.5 0.5 0.3</diffuse>
-      <specular>0.2 0.2 0.2 0.3</specular>
-      <attenuation>
-        <range>2000</range>
-        <constant>1</constant>
-        <linear>0</linear>
-        <quadratic>0</quadratic>
-      </attenuation>
-      <direction>0.01 0.01 -0.9</direction>
-    </light>
+
     <spherical_coordinates>
       <surface_model>EARTH_WGS84</surface_model>
       <world_frame_orientation>ENU</world_frame_orientation>
