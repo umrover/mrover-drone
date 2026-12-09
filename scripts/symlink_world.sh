@@ -2,8 +2,8 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DRONE_SIM_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-REPO_ROOT="$(cd "$DRONE_SIM_ROOT/.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+DRONE_SIM_DIR="$REPO_ROOT/drone_sim"
 
 # default to mdrs_terrain if no args passed
 WORLD_NAME="${1:-mdrs_terrain}"
