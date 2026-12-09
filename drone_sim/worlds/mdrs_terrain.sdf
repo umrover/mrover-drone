@@ -191,8 +191,8 @@
             <specular>0.1 0.1 0.1 1</specular>
             <pbr>
               <metal>
-                <albedo_map>model://terrain/rocky_trail_diff_4k.png</albedo_map>
-                <normal_map>model://terrain/rocky_trail_nor_gl_4k.png</normal_map>
+                <albedo_map>model://terrain/rocky_trail_diff_2k.png</albedo_map>
+                <normal_map>model://terrain/rocky_trail_nor_gl_2k.png</normal_map>
                 <roughness>0.95</roughness>
                 <metalness>0.0</metalness>
               </metal>
