@@ -2,14 +2,44 @@
 Launch File for QGroundControl
 """
 
+import os
+import shutil
+
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess
+from launch.actions import DeclareLaunchArgument, ExecuteProcess
+from launch.substitutions import LaunchConfiguration
+
+def _find_qgc() -> str:
+    # check if QGC is on PATH
+    for name in ("QGroundControl", "QGroundControl.AppImage"):
+        found = shutil.which(name)
+        if found:
+            return found
+
+    # check common locations
+    for rel_path in (
+        "Applications/QGroundControl.AppImage",
+        "Desktop/QGroundControl.AppImage",
+        "QGroundControl.AppImage",
+    ):
+        full_path = os.path.expanduser(f"~/{rel_path}")
+        if os.path.isfile(full_path):
+            return full_path
+
+    # default (will raise error if not ofound)
+    return "QGroundControl.AppImage"
 
 
 def generate_launch_description() -> LaunchDescription:
-    qgroundcontrol = ExecuteProcess(
-        cmd=["/home/mrover-drone/Desktop/QGroundControl.AppImage"],  # path to QGroundControll AppImage
-        shell=True,
+    qgc_path_arg = DeclareLaunchArgument(
+        "qgc_path",
+        default_value=_find_qgc(),
+        description="Path to QGroundControl executable or AppImage",
     )
 
-    return LaunchDescription([qgroundcontrol])
+    qgroundcontrol = ExecuteProcess(
+        cmd=[LaunchConfiguration("qgc_path")],
+        output="screen",
+    )
+
+    return LaunchDescription([qgc_path_arg, qgroundcontrol])
