@@ -29,7 +29,7 @@ def generate_launch_description() -> LaunchDescription:
         PythonLaunchDescriptionSource(
             [PathJoinSubstitution([FindPackageShare("drone_gs"), "launch", "px4_sitl.launch.py"])]
         ),
-        launch_arguments={"world": LaunchConfiguration("world")}.items()
+        launch_arguments={"world": LaunchConfiguration("world")}.items(),
     )
 
     qgc = IncludeLaunchDescription(

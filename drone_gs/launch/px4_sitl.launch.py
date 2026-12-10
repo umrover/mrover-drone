@@ -8,6 +8,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess
 from launch.substitutions import LaunchConfiguration
 
+
 def _find_px4_dir() -> str:
     if os.environ.get("PX4_HOME"):
         return os.environ["PX4_HOME"]
