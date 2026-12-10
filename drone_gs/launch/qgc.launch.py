@@ -9,6 +9,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess
 from launch.substitutions import LaunchConfiguration
 
+
 def _find_qgc() -> str:
     # check if QGC is on PATH
     for name in ("QGroundControl", "QGroundControl.AppImage"):
