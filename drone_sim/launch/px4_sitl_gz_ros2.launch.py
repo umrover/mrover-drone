@@ -95,7 +95,7 @@ def generate_launch_description():
 
     # PX4 SITL process
     px4_process = ExecuteProcess(
-        cmd=["make", "px4_sitl", "gz_x500"],
+        cmd=["make", "px4_sitl", sim_model],
         cwd=px4_dir,
         output="screen",
     )
@@ -106,10 +106,14 @@ def generate_launch_description():
         actions=[ExecuteProcess(cmd=["MicroXRCEAgent", "udp4", "-p", "8888"], cwd=px4_dir, output="screen")],
     )
 
+    def _on_symlink_exit(event, context):
+        if event.returncode != 0:
+            return []
+
     start_after_symlink = RegisterEventHandler(
         OnProcessExit(
             target_action=symlink_world,
-            on_exit=[px4_process, rtps_agent],
+            on_exit=_on_symlink_exit,
         )
     )
 
