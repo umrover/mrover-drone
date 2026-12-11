@@ -36,7 +36,7 @@ def _find_qgc_appimage():
     ):
         if os.path.isfile(mac_path):
             return mac_path
-    
+
     for name in ("QGroundControl", "QGroundControl.AppImage"):
         found = shutil.which(name)
         if found:
