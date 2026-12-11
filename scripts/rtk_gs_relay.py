@@ -4,7 +4,7 @@ import rclpy
 from rclpy.node import Node
 from rtcm_msgs.msg import Message as RTCMMessage
 
-DRONE_LAPTOP_IP = "192.168.1.20"  # Laptop 2's Ethernet IP
+DRONE_LAPTOP_IP = "10.1.0.20"  # Laptop 2's Ethernet IP
 UDP_PORT = 13370
 
 
