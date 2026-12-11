@@ -33,7 +33,7 @@ if [ "$OS" = "Darwin" ]; then
     fi
     # older macos versions use bash 3.2 (globstar can't be used in style.sh)
     # installing bash to get 5.x
-    brew install bash ninja ccache clang-format shellcheck geographiclib
+    brew install bash ninja ccache llvm@18 shellcheck geographiclib
 else
     sudo apt-get update
     sudo apt-get install -y \
@@ -87,7 +87,6 @@ fi
 echo "[5/6] Installing PX4 toolchain & building SITL..."
 if [ "$OS" = "Darwin" ]; then
     bash ./deps/PX4-Autopilot/Tools/setup/macos.sh
-    pip install -r ./deps/PX4-Autopilot/Tools/setup/requirements.txt || true
 else
     bash ./deps/PX4-Autopilot/Tools/setup/ubuntu.sh
 fi

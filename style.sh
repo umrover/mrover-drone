@@ -43,12 +43,12 @@ function find_executable() {
 }
 
 ## Check that all tools are installed
-if [ "$(uname -s)" = "Darwin" ]; then
-  # prefer clang-format-18 if installed, otherwise fallback to homebrew clang-format
-  CLANG_FORMAT_PATH=$(command -v clang-format-18 || command -v clang-format || true)
-  if [ ! -x "${CLANG_FORMAT_PATH}" ]; then
-    echo -e "${RED}[Error] Could not find clang-format. Install with: brew install clang-format${NC}" >&2
-    exit 1
+if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
+  LLVM18_BIN="$(brew --prefix llvm@18 2>/dev/null)/bin/clang-format"
+  if [ -x "${LLVM18_BIN}" ]; then
+    CLANG_FORMAT_PATH=$(find_executable "${LLVM18_BIN}" "18.1" "brew install llvm@18")
+  else
+    CLANG_FORMAT_PATH=$(find_executable clang-format "18.1" "brew install llvm@18")
   fi
 else
   # requires 18.1 on linux
