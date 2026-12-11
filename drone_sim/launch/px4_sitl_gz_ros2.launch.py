@@ -15,7 +15,7 @@ from launch.substitutions import LaunchConfiguration
 
 
 def _find_repo_root() -> str:
-    curr = os.path.abspath(os.path.dirname(__file__))
+    curr = os.path.dirname(os.path.realpath(__file__))
     for _ in range(6):
         if os.path.isdir(os.path.join(curr, "drone_sim")) and os.path.isdir(os.path.join(curr, "deps")):
             return curr
