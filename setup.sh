@@ -70,6 +70,7 @@ fi
 
 echo "[4/6] Installing rosdep..."
 if [ "$OS" = "Darwin" ]; then
+    # TODO: pixi
     echo "Skipping apt/rosdep on macOS."
 else
     if [ ! -f "/etc/ros/rosdep/sources.list.d/20-default.list" ]; then
