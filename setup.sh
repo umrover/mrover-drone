@@ -31,7 +31,9 @@ if [ "$OS" = "Darwin" ]; then
         echo "Error: Homebrew is required on macOS (https://brew.sh)."
         exit 1
     fi
-    brew install ninja ccahe clang-format shellcheck
+    # older macos versions use bash 3.2 (globstar can't be used in style.sh)
+    # installing bash to get 5.x
+    brew install bash ninja ccahe clang-format shellcheck
 else
     sudo apt-get update
     sudo apt-get install -y \

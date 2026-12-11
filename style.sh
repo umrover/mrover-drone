@@ -43,7 +43,16 @@ function find_executable() {
 }
 
 ## Check that all tools are installed
-CLANG_FORMAT_PATH=$(find_executable clang-format-18 "18.1" "sudo apt install clang-format-18")
+if command -v clang-format-18 >/dev/null 2>&1; then
+  CLANG_FORMAT_PATH=$(find_executable clang-format-18 "18.1" "sudo apt install clang-format-18")
+else
+  # macOS homebrew installs clang-format
+  CLANG_FORMAT_PATH=$(command -v clang-format || true)
+  if [ ! -x "${CLANG_FORMAT_PATH}" ]; then
+    echo -e "${RED}[Error] Could not find clang-format. Install with: brew install clang-format${NC}" >&2
+    exit 1
+  fi
+fi
 readonly CLANG_FORMAT_PATH
 RUFF_PATH=$(find_executable ruff "0.17.5" "pip install ruff==0.17.5")
 readonly RUFF_PATH
