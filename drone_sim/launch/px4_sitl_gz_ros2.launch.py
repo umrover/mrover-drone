@@ -1,19 +1,57 @@
 #!/usr/bin/env python3
 import os
+import shutil
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironmentVariable, TimerAction
+from launch.actions import (
+    DeclareLaunchArgument,
+    ExecuteProcess,
+    RegisterEventHandler,
+    SetEnvironmentVariable,
+    TimerAction,
+)
+from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
 
 
-def find_qgc_appimage():
-    search_paths = [os.path.expanduser("~/ros2_ws/src/"), os.path.expanduser("~/Downloads")]
-    for root in search_paths:
-        for dirpath, _, filenames in os.walk(root):
-            for f in filenames:
-                if "QGroundControl" in f and f.endswith(".AppImage"):
-                    return os.path.join(dirpath, f)
+def _find_repo_root() -> str:
+    curr = os.path.abspath(os.path.dirname(__file__))
+    for _ in range(6):
+        if os.path.isdir(os.path.join(curr, "drone_sim")) and os.path.isdir(os.path.join(curr, "deps")):
+            return curr
+
+        candidate = os.path.join(curr, "src", "mrover_drone")
+        if os.path.isdir(os.path.join(candidate, "drone_sim")):
+            return candidate
+
+        curr = os.path.dirname(curr)
+    return os.path.expanduser("~/ros2_ws/src/mrover_drone")
+
+
+def _find_qgc_appimage():
+    # check macOS .app install locations
+    for mac_path in (
+        "/Applications/QGroundControl.app/Contents/MacOS/QGroundControl",
+        os.path.expanduser("~/Applications/QGroundControl.app/Contents/MacOS/QGroundControl"),
+    ):
+        if os.path.isfile(mac_path):
+            return mac_path
+
+    for name in ("QGroundControl", "QGroundControl.AppImage"):
+        found = shutil.which(name)
+        if found:
+            return found
+
+    for rel_path in (
+        "Applications/QGroundControl.AppImage",
+        "Desktop/QGroundControl.AppImage",
+        "Downloads/QGroundControl.AppImage",
+        "QGroundControl.AppImage",
+    ):
+        full_path = os.path.expanduser(f"~/{rel_path}")
+        if os.path.isfile(full_path):
+            return full_path
+
     return None
 
 
@@ -23,16 +61,18 @@ def generate_launch_description():
     world = LaunchConfiguration("world")
     verbose_sim = LaunchConfiguration("verbose")
 
-    px4_dir = os.getenv("PX4_HOME", os.path.expanduser("~/ros2_ws/src/mrover_drone/deps/PX4-Autopilot"))
+    repo_root = _find_repo_root()
+    px4_dir = os.getenv("PX4_HOME", os.path.join(repo_root, "deps", "PX4-Autopilot"))
 
-    ws_root = os.path.expanduser("~/ros2_ws")
-
+    existing_gz_path = os.environ.get("GZ_SIM_RESOURCE_PATH", "")
     resource_paths = os.pathsep.join(
-        [
+        p
+        for p in [
+            existing_gz_path,
             os.path.join(px4_dir, "Tools/simulation/gz/models"),
             os.path.join(px4_dir, "Tools/simulation/gz/worlds"),
-            os.path.join(ws_root, "src/mrover_drone/drone_sim/worlds"),
-            os.path.join(ws_root, "src/mrover_drone/drone_sim/models"),
+            os.path.join(repo_root, "drone_sim/worlds"),
+            os.path.join(repo_root, "drone_sim/models"),
         ]
     )
 
@@ -48,42 +88,43 @@ def generate_launch_description():
         SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", resource_paths),
     ]
 
+    symlink_world = ExecuteProcess(
+        cmd=[os.path.join(repo_root, "scripts", "symlink_world.sh"), world],
+        output="screen",
+    )
+
     # PX4 SITL process
-    px4_process = ExecuteProcess(cmd=["./build/px4_sitl_default/bin/px4"], cwd=px4_dir, output="screen")
+    px4_process = ExecuteProcess(
+        cmd=["make", "px4_sitl", "gz_x500"],
+        cwd=px4_dir,
+        output="screen",
+    )
 
     # Start ROS 2 <-> PX4 bridge (MicroXRCE Agent)
     rtps_agent = TimerAction(
-        period=5.0, actions=[ExecuteProcess(cmd=["MicroXRCEAgent", "udp4", "-p", "8888"], cwd=px4_dir, output="screen")]
+        period=5.0,
+        actions=[ExecuteProcess(cmd=["MicroXRCEAgent", "udp4", "-p", "8888"], cwd=px4_dir, output="screen")],
     )
 
-    # TODO: Add event handler to run this before px4.
-    move_world_to_px4_dir = Node(
-        package="drone_sim",
-        executable="symlink_world.sh",
-        namespace="symlink_world",
-        arguments=[world],
-        output="screen",
-        cwd=os.path.expanduser("~/ros2_ws/src/mrover_drone/drone_sim"),
+    start_after_symlink = RegisterEventHandler(
+        OnProcessExit(
+            target_action=symlink_world,
+            on_exit=[px4_process, rtps_agent],
+        )
     )
-
-    # Optional QGroundControl
-    qgc_path = find_qgc_appimage()
-    print(qgc_path)
-    qgc_process = None
-    if qgc_path:
-        qgc_process = ExecuteProcess(cmd=[qgc_path], output="screen")
 
     # Launch arguments
     actions = [
         DeclareLaunchArgument("sim_model", default_value="gz_x500"),
-        DeclareLaunchArgument("world", default_value="default"),
+        DeclareLaunchArgument("world", default_value="mdrs_terrain"),
         DeclareLaunchArgument("verbose", default_value="1"),
+        *env_actions,
+        symlink_world,
+        start_after_symlink,
     ]
-    actions += env_actions
-    actions.append(move_world_to_px4_dir)
-    actions.append(px4_process)
-    actions.append(rtps_agent)
-    if qgc_process:
-        actions.append(qgc_process)
+
+    qgc_path = _find_qgc_appimage()
+    if qgc_path:
+        actions.append(ExecuteProcess(cmd=[qgc_path], output="screen"))
 
     return LaunchDescription(actions)
