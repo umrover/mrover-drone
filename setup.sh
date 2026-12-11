@@ -33,7 +33,7 @@ if [ "$OS" = "Darwin" ]; then
     fi
     # older macos versions use bash 3.2 (globstar can't be used in style.sh)
     # installing bash to get 5.x
-    brew install bash ninja ccahe clang-format shellcheck
+    brew install bash ninja ccache clang-format shellcheck
 else
     sudo apt-get update
     sudo apt-get install -y \
