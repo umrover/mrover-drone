@@ -77,7 +77,7 @@ fi
 
 echo "[5/6] Installing PX4 toolchain & building SITL..."
 if [ "$OS" = "Darwin" ]; then
-    sh ./deps/PX4-Autopilot/Tools/setup/macos.sh
+    bash ./deps/PX4-Autopilot/Tools/setup/macos.sh
     pip install -r ./deps/PX4-Autopilot/Tools/setup/requirements.txt || true
 else
     bash ./deps/PX4-Autopilot/Tools/setup/ubuntu.sh
