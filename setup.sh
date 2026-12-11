@@ -62,7 +62,11 @@ if ! command -v geographiclib-get-geoids >/dev/null 2>&1 && ! command -v geograp
     exit 1
 fi
 chmod +x ./scripts/install_geographiclib_datasets.sh
-sudo ./scripts/install_geographiclib_datasets.sh
+if [ "$OS" = "Darwin" ]; then
+    ./scripts/install_geographiclib_datasets.sh
+else
+    sudo ./scripts/install_geographiclib_datasets.sh
+fi
 
 echo "[4/6] Installing rosdep..."
 if [ "$OS" = "Darwin" ]; then

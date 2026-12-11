@@ -13,7 +13,7 @@ run_get() {
 	local tool="$2"
 	local model="$3"
 
-	files=$(shopt -s nullglob dotglob; echo /usr/share/GeographicLib/$dir/$model* /usr/local/share/GeographicLib/$dir/$model*)
+	files=$(shopt -s nullglob dotglob; echo /usr/share/GeographicLib/"$dir"/"$model"* /usr/local/share/GeographicLib/"$dir"/"$model"* /opt/homebrew/share/GeographicLib/"$dir"/"$model"*)
 	if (( ${#files} )); then
 		echo "GeographicLib $tool dataset $model already exists, skipping"
 		return
@@ -22,7 +22,7 @@ run_get() {
 	echo "Installing GeographicLib $tool $model"
 	geographiclib-get-$tool $model >/dev/null 2>&1
 	
-	files=$(shopt -s nullglob dotglob; echo /usr/share/GeographicLib/$dir/$model* /usr/local/share/GeographicLib/$dir/$model*)
+	files=$(shopt -s nullglob dotglob; echo /usr/share/GeographicLib/"$dir"/"$model"* /usr/local/share/GeographicLib/"$dir"/"$model"*)
 	if (( ! ${#files} )); then
 		echo "Error while installing GeographicLib $tool $model"
 		return
