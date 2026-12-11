@@ -109,6 +109,7 @@ def generate_launch_description():
     def _on_symlink_exit(event, context):
         if event.returncode != 0:
             return []
+        return [px4_process, rtps_agent]
 
     start_after_symlink = RegisterEventHandler(
         OnProcessExit(
