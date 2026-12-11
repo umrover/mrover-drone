@@ -98,7 +98,6 @@ make px4_sitl_default
 popd
 
 echo "[6/6] Symlinking Gazebo worlds..."
-chmod +x ./scripts/symlink_world.sh
 ./scripts/symlink_world.sh mdrs_terrain
 
 echo "=========================================="
