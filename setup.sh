@@ -33,7 +33,7 @@ if [ "$OS" = "Darwin" ]; then
     fi
     # older macos versions use bash 3.2 (globstar can't be used in style.sh)
     # installing bash to get 5.x
-    brew install bash ninja ccache clang-format shellcheck
+    brew install bash ninja ccache clang-format shellcheck geographiclib
 else
     sudo apt-get update
     sudo apt-get install -y \
@@ -41,6 +41,7 @@ else
         ccache \
         clang-format-18 \
         shellcheck \
+        geographiclib-tools \
         python3-rosdep \
         python3-pip
 fi
@@ -56,6 +57,10 @@ pip install --upgrade pip
 pip install ruff==0.17.5 mypy==1.11.2
 
 echo "[3/6] Installing MAVROS GeographicLib datasets..."
+if ! command -v geographiclib-get-geoids >/dev/null 2>&1 && ! command -v geographiclib-datasets-download >/dev/null 2>&1; then
+    echo "Error: GeographicLib dataset installer not found."
+    exit 1
+fi
 chmod +x ./scripts/install_geographiclib_datasets.sh
 sudo ./scripts/install_geographiclib_datasets.sh
 
