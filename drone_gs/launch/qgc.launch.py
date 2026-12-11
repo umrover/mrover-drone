@@ -11,6 +11,14 @@ from launch.substitutions import LaunchConfiguration
 
 
 def _find_qgc() -> str:
+    # check macOS .app install locations
+    for mac_path in (
+        "/Applications/QGroundControl.app/Contents/MacOS/QGroundControl",
+        os.path.expanduser("~/Applications/QGroundControl.app/Contents/MacOS/QGroundControl"),
+    ):
+        if os.path.isfile(mac_path):
+            return mac_path
+
     # check if QGC is on PATH
     for name in ("QGroundControl", "QGroundControl.AppImage"):
         found = shutil.which(name)
@@ -27,7 +35,7 @@ def _find_qgc() -> str:
         if os.path.isfile(full_path):
             return full_path
 
-    # default (will raise error if not ofound)
+    # default (will raise error if not found)
     return "QGroundControl.AppImage"
 
 
