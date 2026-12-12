@@ -3,6 +3,7 @@ import os
 import shutil
 
 from launch import LaunchDescription
+import launch.logging
 from launch.actions import (
     DeclareLaunchArgument,
     ExecuteProcess,
@@ -108,6 +109,9 @@ def generate_launch_description():
 
     def _on_symlink_exit(event, context):
         if event.returncode != 0:
+            launch.logging.get_logger("px4_sitl_gz_ros2").error(
+                f"symlink_world.sh failed with exit code {event.returncode}; skipping PX4 launch."
+            )
             return []
         return [px4_process, rtps_agent]
 
