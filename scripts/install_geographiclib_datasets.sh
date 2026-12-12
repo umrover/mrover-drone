@@ -2,7 +2,7 @@
 # Script to install the model datasets required
 # to GeographicLib apply certain conversions
 
-if [[ $UID != 0 ]]; then
+if [[ "$(uname -s)" != "Darwin" && $UID != 0 ]]; then
 	echo "This script require root privileges!" 1>&2
 	exit 1
 fi
