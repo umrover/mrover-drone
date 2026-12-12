@@ -21,8 +21,8 @@ mrover_drone/
 │   ├── src
 │   │   └── HeartbeatNode.cpp
 │   ├── CMakeLists.txt
-│   ├── package.xml
-│   └── README.md
+│   ├── README.md
+│   └── package.xml
 ├── drone_gs                                      # Ground station & MAVROS/SITL launch files
 │   ├── launch
 │   │   ├── drone_gs.launch.py                    # Field ground station launch (MAVROS + RTK receiver)
@@ -32,8 +32,8 @@ mrover_drone/
 │   │   ├── sitl.launch.py                        # Combined SITL stack (uXRCE + MAVROS + PX4 + QGC)
 │   │   └── uXRCE.launch.py                       # Micro-XRCE-DDS Agent launcher
 │   ├── CMakeLists.txt
-│   ├── package.xml
-│   └── README.md
+│   ├── README.md
+│   └── package.xml
 ├── drone_sim                                     # Gazebo Harmonic simulation worlds & launch files
 │   ├── launch
 │   │   └── px4_sitl_gz_ros2.launch.py            # PX4 SITL + Gazebo Harmonic + ROS 2 launch
@@ -52,11 +52,11 @@ mrover_drone/
 │   ├── save_video.py
 │   ├── symlink_world.sh                          # Symlinks Gazebo worlds & terrain into PX4-Autopilot
 │   └── update_readme.sh
-├── build.sh                                      # Build ROS 2 workspace packages
 ├── Drone System Architecture.png                 # System architecture diagram
 ├── Electrical Wiring Diagram.png                 # Electrical wiring diagram
-├── pyproject.toml
 ├── README.md
+├── build.sh                                      # Build ROS 2 workspace packages
+├── pyproject.toml
 ├── setup.sh                                      # Environment & dependency setup
 └── style.sh                                      # Code formatting / linting
 ```
