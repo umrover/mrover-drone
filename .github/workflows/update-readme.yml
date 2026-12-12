@@ -20,7 +20,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y tree
 
       - name: Regenerate README
-        run: ./sripts/update_readme.sh
+        run: ./scripts/update_readme.sh
       
       - name: Commit updated README if changed
         uses: stefanzweifel/git-auto-commit-action@v7
