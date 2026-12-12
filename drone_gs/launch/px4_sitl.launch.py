@@ -15,9 +15,9 @@ def _find_px4_dir() -> str:
 
     # walk up from this file to handle symlink and colcon build
     # __file__ is different when symlinking vs colcon building
-    curr = os.path.abspath(os.path.dirname(__file__))
+    curr = os.path.dirname(os.path.realpath(__file__))
     for _ in range(6):
-        for rel in ("deps/PX4-Autopilot", "scr/mrover_drone/deps/PX4-Autopilot"):
+        for rel in ("deps/PX4-Autopilot", "src/mrover_drone/deps/PX4-Autopilot"):
             candidate = os.path.join(curr, rel)
             if os.path.isdir(candidate):
                 return candidate
