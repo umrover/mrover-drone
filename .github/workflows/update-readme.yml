@@ -1,0 +1,29 @@
+name: Update README structure
+
+on:
+  pull_request:
+    paths-ignore:
+      - "README.md"
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      
+      - name: Install tree
+        run: sudo apt-get update && sudo apt-get install -y tree
+
+      - name: Regenerate README
+        run: ./scripts/update_readme.sh
+      
+      - name: Commit updated README if changed
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_messages: "docs: auto-update repository structure in README"
+          file_pattern: "README.md"
