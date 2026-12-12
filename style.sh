@@ -43,7 +43,17 @@ function find_executable() {
 }
 
 ## Check that all tools are installed
-CLANG_FORMAT_PATH=$(find_executable clang-format-18 "18.1" "sudo apt install clang-format-18")
+if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
+  LLVM18_BIN="$(brew --prefix llvm@18 2>/dev/null)/bin/clang-format"
+  if [ -x "${LLVM18_BIN}" ]; then
+    CLANG_FORMAT_PATH=$(find_executable "${LLVM18_BIN}" "18.1" "brew install llvm@18")
+  else
+    CLANG_FORMAT_PATH=$(find_executable clang-format "18.1" "brew install llvm@18")
+  fi
+else
+  # requires 18.1 on linux
+  CLANG_FORMAT_PATH=$(find_executable clang-format-18 "18.1" "sudo apt install clang-format-18")  
+fi
 readonly CLANG_FORMAT_PATH
 RUFF_PATH=$(find_executable ruff "0.17.5" "pip install ruff==0.17.5")
 readonly RUFF_PATH

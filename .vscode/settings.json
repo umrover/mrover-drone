@@ -1,13 +1,10 @@
 {
     "python.autoComplete.extraPaths": [
-        "/home/mrover-drone/ros2_ws/install/px4_msgs/lib/python3.10/site-packages",
-        "/opt/ros/humble/lib/python3.10/site-packages",
-        "/opt/ros/humble/local/lib/python3.10/dist-packages"
+        "/opt/ros/jazzy/lib/python3.12/site-packages",
+        "/opt/ros/jazzy/local/lib/python3.12/dist-packages"
     ],
     "python.analysis.extraPaths": [
-        "/home/mrover-drone/ros2_ws/install/px4_msgs/lib/python3.10/site-packages",
-        "/opt/ros/humble/lib/python3.10/site-packages",
-        "/opt/ros/humble/local/lib/python3.10/dist-packages"
-    ],
-    "cmake.sourceDirectory": "/home/artyom/ros2_ws/src/mrover_drone/drone"
+        "/opt/ros/jazzy/lib/python3.12/site-packages",
+        "/opt/ros/jazzy/local/lib/python3.12/dist-packages"
+    ]
 }
