@@ -5,8 +5,9 @@ Launch File for QGroundControl
 import os
 import shutil
 
+import launch.logging
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 
 
@@ -35,9 +36,14 @@ def _find_qgc() -> str:
         if os.path.isfile(full_path):
             return full_path
 
-    # default (will raise error if not found)
-    return "QGroundControl.AppImage"
+    return ""
 
+def _launch_qgc(context):
+    qgc_path = LaunchConfiguration("qgc_path").perform(context)
+    if not qgc_path:
+        launch.logging.get_logger("qgc").warning("QGroundControl not found; skipping QGC launch.")
+        return []
+    return [ExecuteProcess(cmd=[qgc_path], output="screen")]
 
 def generate_launch_description() -> LaunchDescription:
     qgc_path_arg = DeclareLaunchArgument(
@@ -46,9 +52,5 @@ def generate_launch_description() -> LaunchDescription:
         description="Path to QGroundControl executable or AppImage",
     )
 
-    qgroundcontrol = ExecuteProcess(
-        cmd=[LaunchConfiguration("qgc_path")],
-        output="screen",
-    )
-
-    return LaunchDescription([qgc_path_arg, qgroundcontrol])
+    # opaque delays launching _launch_qgc until launch time so .perform(context) can read resolved string
+    return LaunchDescription([qgc_path_arg, OpaqueFunction(function=_launch_qgc)])
