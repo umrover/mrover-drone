@@ -23,6 +23,10 @@ import sys
 import re
 import os
 
+# ensure same locale sorting on laptop/github actions
+env = os.environ.copy()
+env["LC_ALL"] = "C.UTF-8"
+
 repo_root = sys.argv[1]
 
 desc = {
@@ -52,7 +56,7 @@ desc = {
 }
 
 cmd = ["tree", "-L", "3", "-I", "build|install|log|.venv|.git|.cache|.vscode|compile_commands.json|deps|~", "--dirsfirst", repo_root]
-raw_lines = subprocess.check_output(cmd, text=True).splitlines()
+raw_lines = subprocess.check_output(cmd, text=True, env=env).splitlines()
 
 # replace line 1 with mrover_drone/ and strip the summary line at the end
 lines = ["mrover_drone/"] + [l for l in raw_lines[1:-1] if l.strip()]
