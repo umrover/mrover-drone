@@ -38,12 +38,14 @@ def _find_qgc() -> str:
 
     return ""
 
+
 def _launch_qgc(context):
     qgc_path = LaunchConfiguration("qgc_path").perform(context)
     if not qgc_path:
         launch.logging.get_logger("qgc").warning("QGroundControl not found; skipping QGC launch.")
         return []
     return [ExecuteProcess(cmd=[qgc_path], output="screen")]
+
 
 def generate_launch_description() -> LaunchDescription:
     qgc_path_arg = DeclareLaunchArgument(
