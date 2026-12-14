@@ -39,7 +39,7 @@ pixi run make px4_sitl_default
 popd
 
 echo "[6/6] Symlinking Gazebo worlds..."
-if [ -f "./scripts/symlink_world.sh" ] && [ -f "./drone_sim/worlds/mdrs_terrain.sdf"]; then
+if [ -f "./scripts/symlink_world.sh" ] && [ -f "./drone_sim/worlds/mdrs_terrain.sdf" ]; then
     ./scripts/symlink_world.sh mdrs_terrain
 fi
 
