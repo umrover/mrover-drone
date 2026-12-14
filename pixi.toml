@@ -1,0 +1,54 @@
+[workspace]
+name = "mrover_drone"
+version = "2026.0.0"
+channels = ["robostack-jazzy", "conda-forge"]
+platforms = ["osx-arm64", "osx-64", "linux-64"]
+
+[dependencies]
+python = "3.12.*"
+
+# ROS 2 Jazzy via RoboStack.
+ros-jazzy-ros-base = "*"
+ros-jazzy-mavros = "*"
+ros-jazzy-mavros-msgs = "*"
+ros-jazzy-rtcm-msgs = "*"
+ros-jazzy-tf2-ros = "*"
+ros-jazzy-ament-cmake = "*"
+ros-jazzy-ament-cmake-python = "*"
+ros-jazzy-rosidl-default-generators = "*"
+ros-jazzy-rosidl-default-runtime = "*"
+
+# build, lint, geographiclib
+cmake = "*"
+ninja = "*"
+pkg-config = "*"
+ccache = "*"
+colcon-common-extensions = "*"
+clang-format = "18.*"
+shellcheck = "*"
+# macOS /bin/bash is 3.2, missing globstar
+bash = "5.*"
+geographiclib = "*"
+
+# PX4 SITL & Python deps
+numpy = "*"
+pyyaml = "*"
+jsonschema = "*"
+jinja2 = "*"
+empy = "==3.3.4"
+packaging = "*"
+mypy = "==1.11.2"
+
+[target.linux-64.dependencies]
+gcc_linux-64 = "*"
+gxx_linux-64 = "*"
+sysroot_linux-64 = "2.28.*"
+
+[target.osx.dependencies]
+c-compiler = "*"
+cxx-compiler = "*"
+
+[pypi-dependencies]
+ruff = "==0.17.5"
+kconfiglib = "*"
+pyros-genmsg = "*"
