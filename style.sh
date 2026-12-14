@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "${SCRIPT_DIR}"
 
 shopt -s nullglob globstar
-GLOBIGNORE="./deps/**:./build/**:./install/**:./venv/**:./.venv/**:./.git/**"
+GLOBIGNORE="./.pixi/**:./deps/**:./build/**:./install/**:./venv/**:./.venv/**:./.git/**"
 
 readonly RED='\033[0;31m'
 readonly NC='\033[0m'

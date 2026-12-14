@@ -58,6 +58,7 @@ log/
 
 venv/
 .venv/
+.pixi/
 .cache/
 .ruff_cache/
 .mypy_cache/
