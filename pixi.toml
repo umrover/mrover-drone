@@ -39,6 +39,13 @@ empy = "==3.3.4"
 packaging = "*"
 mypy = "==1.11.2"
 
+# glfw
+glfw = "3.3.*"
+assimp = "*"
+eigen = "*"
+opencv = "4.*"
+manif = "*"
+
 [target.linux-64.dependencies]
 gcc_linux-64 = "*"
 gxx_linux-64 = "*"
