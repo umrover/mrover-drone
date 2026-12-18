@@ -51,7 +51,7 @@ find_package(manif QUIET)
 
 if (NOT APPLE)
     find_package(TBB REQUIRED)
-    link_libraries(TBB:tbb)
+    link_libraries(TBB::tbb)
 endif ()
 
 # imgui
@@ -99,6 +99,7 @@ endif()
 file(GLOB SIM_SOURCES CONFIGURE_DEPENDS simulator/*.cpp)
 add_executable(drone_viewer ${SIM_SOURCES})
 target_precompile_headers(drone_viewer PRIVATE simulator/pch.hpp)
+set_source_files_properties(simulator/simulator.render.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 target_include_directories(drone_viewer PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}
     ${CMAKE_CURRENT_LIST_DIR}/lie
@@ -114,10 +115,11 @@ ament_target_dependencies(drone_viewer
     mavros_msgs tf2 tf2_ros urdf ament_index_cpp
 )
 target_link_libraries(drone_viewer
-    assimp:assimp glfw3webgpu webgpu glfw webgpu_hpp imgui
+    assimp::assimp glfw3webgpu webgpu glfw webgpu_hpp imgui
     Eigen3::Eigen opencv_core opencv_imgcodecs opencv_imgproc
     yaml-cpp::yaml-cpp magic_enum::magic_enum
-    <$<TARGET_EXISTS:lie>:lie>
+    ${BULLET_LIBRARIES}
+    lie
 )
 
 install(TARGETS drone_viewer DESTINATION lib/${PROJECT_NAME})

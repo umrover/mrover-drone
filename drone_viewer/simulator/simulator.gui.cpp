@@ -86,11 +86,6 @@ namespace mrover {
 
             ImGui::Checkbox("Publish IK", &mPublishIk);
             if (mPublishIk) {
-                if (ImGui::Checkbox("Arm Position Control", &mIkMode)) {
-                    auto req = std::make_shared<srv::IkMode::Request>();
-                    req->mode = mIkMode ? srv::IkMode::Request::POSITION_CONTROL : srv::IkMode::Request::VELOCITY_CONTROL;
-                    mIkModeClient->async_send_request(req);
-                }
                 if (mIkMode) {
                     ImGui::SliderFloat("IK X Position", &mIkTarget.x(), 0, 1.5);
                     ImGui::SliderFloat("IK Y Position", &mIkTarget.y(), 0, .45);

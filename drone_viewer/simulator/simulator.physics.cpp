@@ -91,8 +91,6 @@ namespace mrover {
         linksToTfUpdate();
 
         gpsAndImusUpdate(dt);
-
-        motorStatusUpdate();
     }
 
     auto Simulator::linksToTfUpdate() -> void {
@@ -124,8 +122,6 @@ namespace mrover {
         if (auto roverOpt = getUrdf("rover")) {
             URDF const& rover = *roverOpt;
 
-            msg::ImageTargets targets;
-
             auto publishModel = [&](std::string const& modelName, double threshold) {
                 if (auto modelOpt = getUrdf(modelName)) {
                     URDF const& model = *modelOpt;
@@ -147,23 +143,12 @@ namespace mrover {
                         if (roverDistanceToModel < threshold) {
                             SE3Conversions::pushToTfTree(mTfBroadcaster, modelName, "map", modelInMap, get_clock()->now());
                         }
-
-                        if (roverDistanceToModel < threshold * 2) {
-                            msg::ImageTarget target;
-                            target.name = modelName;
-                            target.bearing = static_cast<float>(angleToModel); // TODO: make bearing negative if needed
-                            if (angleToModel < TAU / 8 && angleToModel > -TAU / 8) {
-                                targets.targets.push_back(target);
-                            }
-                        }
                     }
                 }
             };
 
             if (mPublishBottleDistanceThreshold > 0) publishModel("bottle", mPublishBottleDistanceThreshold);
             if (mPublishMalletDistanceThreshold > 0) publishModel("mallet", mPublishMalletDistanceThreshold);
-
-            mImageTargetsPub->publish(targets);
         }
     }
 

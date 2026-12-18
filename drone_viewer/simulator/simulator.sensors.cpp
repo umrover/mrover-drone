@@ -216,12 +216,6 @@ namespace mrover {
 
                 imu.uncalibPub->publish(computeImu(imuInMap, roverAngularVelocity, roverLinearAcceleration));
 
-                msg::CalibrationStatus calibrationStatus;
-                calibrationStatus.header.stamp = get_clock()->now();
-                calibrationStatus.header.frame_id = "base_link";
-                calibrationStatus.magnetometer_calibration = 3;
-                imu.calibStatusPub->publish(calibrationStatus);
-
                 sensor_msgs::msg::MagneticField field;
                 field.header.stamp = get_clock()->now();
                 field.header.frame_id = "base_link";
@@ -229,42 +223,6 @@ namespace mrover {
                 field.magnetic_field.y = roverMagVector.y();
                 field.magnetic_field.z = roverMagVector.z();
                 imu.magPub->publish(field);
-            }
-        }
-    }
-
-    auto Simulator::motorStatusUpdate() -> void {
-        if (auto lookup = getUrdf("rover"); lookup) {
-            URDF const& rover = *lookup;
-
-            for (MotorGroup& motorGroup: mMotorGroups) {
-                msg::ControllerState controllerState;
-
-                for (std::string const& msgName: motorGroup.names) {
-                    std::string urdfName = mMsgToUrdf.left.at(msgName);
-
-                    controllerState.names.push_back(msgName);
-                    controllerState.states.emplace_back("Armed");
-                    controllerState.errors.emplace_back("None");
-                    std::uint8_t limitSwitches = 0b000;
-                    if (auto limits = rover.model.getLink(urdfName)->parent_joint->limits) {
-                        double jointPosition = rover.physics->getJointPos(rover.linkNameToMeta.at(urdfName).index);
-                        constexpr double OFFSET = 0.05;
-                        if (jointPosition < limits->lower + OFFSET) limitSwitches |= 0b010;
-                        if (jointPosition > limits->upper - OFFSET) limitSwitches |= 0b001;
-                    }
-                    controllerState.limits_hit.push_back(limitSwitches);
-
-                    double pos = rover.physics->getJointPos(rover.linkNameToMeta.at(urdfName).index);
-                    double vel = rover.physics->getJointVel(rover.linkNameToMeta.at(urdfName).index);
-                    double torque = rover.physics->getJointTorque(rover.linkNameToMeta.at(urdfName).index);
-
-                    controllerState.positions.push_back(static_cast<float>(pos));
-                    controllerState.velocities.push_back(static_cast<float>(vel));
-                    controllerState.currents.push_back(static_cast<float>(torque));
-                }
-
-                motorGroup.controllerStatePub->publish(controllerState);
             }
         }
     }

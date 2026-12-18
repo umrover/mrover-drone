@@ -2,30 +2,6 @@
 
 namespace mrover {
 
-    auto Simulator::throttlesCallback(msg::Throttle::ConstSharedPtr const& msg) -> void {
-        forEachMotor(msg->names, msg->throttles, [&](btMultiBodyJointMotor* motor, float throttle) {
-            motor->setMaxAppliedImpulse(0.5);
-            motor->setPositionTarget(0, 0);
-            motor->setVelocityTarget(throttle, 0.5);
-        });
-    }
-
-    auto Simulator::positionsCallback(msg::Position::ConstSharedPtr const& msg) -> void {
-        forEachMotor(msg->names, msg->positions, [&](btMultiBodyJointMotor* motor, float position) {
-            motor->setMaxAppliedImpulse(0.5);
-            motor->setPositionTarget(position, 0.05);
-            motor->setVelocityTarget(0, 1);
-        });
-    }
-
-    void Simulator::velocitiesCallback(msg::Velocity::ConstSharedPtr const& msg) {
-        forEachMotor(msg->names, msg->velocities, [&](btMultiBodyJointMotor* motor, float velocity) {
-            motor->setMaxAppliedImpulse(0.5);
-            motor->setPositionTarget(0, 0);
-            motor->setVelocityTarget(velocity, 0.5);
-        });
-    }
-
     auto Simulator::centerCursor() const -> void {
         Eigen::Vector2i size;
         glfwGetWindowSize(mWindow.get(), &size.x(), &size.y());
@@ -117,15 +93,6 @@ namespace mrover {
     }
 
     auto Simulator::userControls(Clock::duration dt) -> void {
-        if (mPublishIk && mIkMode) {
-            msg::IK ik;
-            ik.pos.x = mIkTarget.x();
-            ik.pos.y = mIkTarget.y();
-            ik.pos.z = mIkTarget.z();
-            ik.pitch = mIkPitch;
-            ik.roll = mIkRoll;
-            mIkTargetPub->publish(ik);
-        }
         if (!mHasFocus || mInGui) return;
 
         if (mCameraInRoverTarget)

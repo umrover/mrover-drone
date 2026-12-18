@@ -30,23 +30,7 @@ namespace mrover {
 
             mCmdVelPub = create_publisher<geometry_msgs::msg::Twist>("sim_cmd_vel", 1);
 
-            mImageTargetsPub = create_publisher<msg::ImageTargets>("objects", 1);
-
-            mIkTargetPub = create_publisher<msg::IK>("ik_pos_cmd", 1);
-
             mIkVelPub = create_publisher<geometry_msgs::msg::Twist>("ik_vel_cmd", 1);
-
-            mIkModeClient = create_client<srv::IkMode>("ik_mode");
-
-            dummyStereoToggleServer = create_service<mrover::srv::ToggleObjectDetector>("toggle_stereo_object_detector", [this](mrover::srv::ToggleObjectDetector::Request::ConstSharedPtr const& request, mrover::srv::ToggleObjectDetector::Response::SharedPtr const& response) {
-                RCLCPP_INFO_STREAM(get_logger(), "Setting dummy stereo object detection mode to: " << std::to_string(request->waypoint.val));
-                response->success = true;
-            });
-
-            dummyImageToggleServer = create_service<mrover::srv::ToggleObjectDetector>("toggle_image_object_detector", [this](mrover::srv::ToggleObjectDetector::Request::ConstSharedPtr const& request, mrover::srv::ToggleObjectDetector::Response::SharedPtr const& response) {
-                RCLCPP_INFO_STREAM(get_logger(), "Setting dummy image object detection mode to: " << std::to_string(request->waypoint.val));
-                response->success = true;
-            });
 
             if (!mIsHeadless) initWindow();
 
@@ -55,43 +39,7 @@ namespace mrover {
             initRender();
 
             initUrdfsFromParams(DEFAULT_MAP);
-
-            {
-                auto addGroup = [&](std::string_view groupName, std::string_view controllerStateTopic, std::vector<std::string> const& names,
-                                    std::string_view thrSuffix = "_throttle_cmd", std::string_view velSuffix = "_velocity_cmd", std::string_view posSuffix = "_position_cmd") {
-                    MotorGroup& group = mMotorGroups.emplace_back();
-                    group.controllerStatePub = create_publisher<msg::ControllerState>(std::string{controllerStateTopic}, 1);
-                    group.names = names;
-                    group.throttleSub = create_subscription<msg::Throttle>(std::format("/{}{}", groupName, thrSuffix), 1, [this](msg::Throttle::ConstSharedPtr const& msg) {
-                        throttlesCallback(msg);
-                    });
-                    group.velocitySub = create_subscription<msg::Velocity>(std::format("/{}{}", groupName, velSuffix), 1, [this](msg::Velocity::ConstSharedPtr const& msg) {
-                        velocitiesCallback(msg);
-                    });
-                    group.positionSub = create_subscription<msg::Position>(std::format("/{}{}", groupName, posSuffix), 1, [this](msg::Position::ConstSharedPtr const& msg) {
-                        positionsCallback(msg);
-                    });
-                };
-                addGroup("arm", "arm_controller_state", {"joint_a", "joint_b", "joint_c", "joint_de_pitch", "joint_de_roll", "gripper"}, "_thr_cmd", "_vel_cmd", "_pos_cmd");
-                addGroup("drive", "drive_controller_state", {"front_right", "middle_right", "back_right", "front_left", "middle_left", "back_left"});
-
-                std::vector<decltype(mMsgToUrdf)::value_type> elements{
-                        {"joint_a", "arm_a_link"},
-                        {"joint_b", "arm_b_link"},
-                        {"joint_c", "arm_c_link"},
-                        {"joint_de_pitch", "arm_d_link"},
-                        {"joint_de_roll", "arm_e_link"},
-                        {"gripper", "arm_gripper_link"},
-                        {"front_left", "front_left_wheel_link"},
-                        {"middle_left", "center_left_wheel_link"},
-                        {"back_left", "back_left_wheel_link"},
-                        {"front_right", "front_right_wheel_link"},
-                        {"middle_right", "center_right_wheel_link"},
-                        {"back_right", "back_right_wheel_link"},
-                        {"mast_gimbal_y", "zed_mini_camera"},
-                };
-                mMsgToUrdf.insert(elements.begin(), elements.end());
-            }
+            
         } catch (std::exception const& e) {
             RCLCPP_FATAL_STREAM(get_logger(), e.what());
             rclcpp::shutdown();

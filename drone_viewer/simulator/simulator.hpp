@@ -184,19 +184,10 @@ namespace mrover {
         EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     };
 
-    struct MotorGroup {
-        std::vector<std::string> names;
-        rclcpp::Subscription<msg::Throttle>::SharedPtr throttleSub;
-        rclcpp::Subscription<msg::Velocity>::SharedPtr velocitySub;
-        rclcpp::Subscription<msg::Position>::SharedPtr positionSub;
-        rclcpp::Publisher<msg::ControllerState>::SharedPtr controllerStatePub;
-    };
-
     // TODO(quintin): I removed IMU, you may want to add it back
     struct Imu : SensorBase {
         rclcpp::Publisher<sensor_msgs::msg::MagneticField>::SharedPtr magPub;
         rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr uncalibPub, imuPub;
-        rclcpp::Publisher<mrover::msg::CalibrationStatus>::SharedPtr calibStatusPub;
         // ros::Publisher<sensor_msgs::msg::MagneticField> magPub, uncalibPub, calibStatusPub;
     };
 
@@ -264,12 +255,6 @@ namespace mrover {
 
         rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr mCmdVelPub;
 
-        rclcpp::Publisher<msg::ImageTargets>::SharedPtr mImageTargetsPub;
-
-        rclcpp::Service<mrover::srv::ToggleObjectDetector>::SharedPtr dummyStereoToggleServer;
-
-        rclcpp::Service<mrover::srv::ToggleObjectDetector>::SharedPtr dummyImageToggleServer;
-
         tf2_ros::Buffer mTfBuffer{get_clock()};
         tf2_ros::TransformListener mTfListener{mTfBuffer};
         tf2_ros::TransformBroadcaster mTfBroadcaster{this};
@@ -284,9 +269,7 @@ namespace mrover {
         float mIkPitchVel{0};
         float mIkRollVel{0};
         float mArmSpeed = 1;
-        rclcpp::Publisher<msg::IK>::SharedPtr mIkTargetPub;
         rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr mIkVelPub;
-        rclcpp::Client<srv::IkMode>::SharedPtr mIkModeClient;
 
         R3d mGpsLinearizationReferencePoint{};
         double mGpsLinerizationReferenceHeading{};
@@ -399,43 +382,9 @@ namespace mrover {
         std::vector<Camera> mCameras;
         std::vector<Imu> mImus;
         std::vector<Gps> mGps;
-        std::vector<MotorGroup> mMotorGroups;
 
         static constexpr float NEAR = 0.1f;
         static constexpr float FAR = 1000.0f;
-
-        boost::bimap<std::string, std::string> mMsgToUrdf;
-
-        template<typename F, typename N, typename V>
-        auto forEachMotor(N const& names, V const& values, F&& function) -> void {
-            if (names.size() != values.size()) {
-                RCLCPP_WARN_STREAM_THROTTLE(get_logger(), *get_clock(), 1000, "Received different number of joint names and values. Ignoring...");
-                return;
-            }
-
-            if (auto it = mUrdfs.find("rover"); it != mUrdfs.end()) {
-                URDF& rover = it->second;
-
-                for (std::size_t i = 0; i < names.size(); ++i) {
-                    std::string const& name = names[i];
-                    float value = values[i];
-
-                    auto it = mMsgToUrdf.left.find(name);
-                    if (it == mMsgToUrdf.left.end()) {
-                        RCLCPP_WARN_STREAM_THROTTLE(get_logger(), *get_clock(), 1000, std::format("Unknown joint name: {}. Either the wrong name was sent OR the simulator does not yet support it", name));
-                        continue;
-                    }
-
-                    std::string const& urdfName = it->second;
-                    URDF::LinkMeta& linkMeta = rover.linkNameToMeta.at(urdfName);
-                    linkMeta.lastUpdate = Clock::now();
-
-                    auto* motor = std::bit_cast<btMultiBodyJointMotor*>(rover.physics->getLink(linkMeta.index).m_userPtr);
-                    assert(motor);
-                    function(motor, value);
-                }
-            }
-        }
 
         // Other
 
@@ -449,19 +398,11 @@ namespace mrover {
 
         auto gpsAndImusUpdate(Clock::duration dt) -> void;
 
-        auto motorStatusUpdate() -> void;
-
         auto linksToTfUpdate() -> void;
 
         auto keyCallback(int key, int scancode, int action, int mods) -> void;
 
         auto frameBufferResizedCallback(int width, int height) -> void;
-
-        auto positionsCallback(msg::Position::ConstSharedPtr const& msg) -> void;
-
-        auto velocitiesCallback(msg::Velocity::ConstSharedPtr const& msg) -> void;
-
-        auto throttlesCallback(msg::Throttle::ConstSharedPtr const& msg) -> void;
 
     public:
         Simulator();
