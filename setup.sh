@@ -22,6 +22,9 @@ if ! command -v pixi >/dev/null 2>&1; then
 fi
 pixi install --locked
 
+./scripts/setup_dawn.sh
+./scripts/setup_imgui.sh
+
 echo "[3/6] Installing MAVROS GeographicLib datasets..."
 pixi run ./scripts/install_geographiclib_datasets.sh
 
