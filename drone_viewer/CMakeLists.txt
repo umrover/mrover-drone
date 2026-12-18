@@ -16,10 +16,10 @@ endif ()
 find_package(ament_cmake REQUIRED)
 
 # skip building viewer if Dawn/ImGui haven't been fetched
-list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_LIST_DIR}/deps/dawn-prebuilt")
+list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_LIST_DIR}/../deps/dawn-prebuilt")
 find_package(Dawn QUIET)
-if (NOT Dawn_FOUND OR NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/deps/imgui-src/imgui.cpp")
-    message(STATUS "Dawn or ImGui not found in drone-viewer/deps/ - skipping drone_viewer target.")
+if (NOT Dawn_FOUND OR NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/../deps/imgui-src/imgui.cpp")
+    message(STATUS "Dawn or ImGui not found in deps/ - skipping drone_viewer target.")
     ament_package()
     return()
 endif ()
@@ -53,7 +53,7 @@ if (NOT APPLE)
 endif ()
 
 # imgui
-set(imgui_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/deps/imgui-src")
+set(imgui_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../deps/imgui-src")
 add_library(imgui STATIC
     ${imgui_SOURCE_DIR}/imgui.cpp
     ${imgui_SOURCE_DIR}/imgui_draw.cpp
@@ -74,8 +74,12 @@ endif ()
 
 # webgpu c++ wrapper & glfw surface glue
 add_library(webgpu_hpp INTERFACE)
-target_include_directories(webgpu_hpp SYSTEM INTERFACE deps/webgpuhpp)
-add_subdirectory(deps/glfw3webgpu EXCLUDE_FROM_ALL SYSTEM)
+target_include_directories(webgpu_hpp SYSTEM INTERFACE ${CMAKE_CURRENT_LIST_DIR}/../deps/webgpuhpp)
+add_subdirectory(
+    ${CMAKE_CURRENT_LIST_DIR}/../deps/glfw3webgpu
+    ${CMAKE_CURRENT_LIST_DIR}/glfw3webgpu-build
+    EXCLUDE_FROM_ALL
+    SYSTEM)
 
 # copied mrover helper libraries
 file(GLOB LIE_SOURCES CONFIGURE_DEPENDS lie/*.cpp)
