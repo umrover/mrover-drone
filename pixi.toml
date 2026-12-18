@@ -17,6 +17,8 @@ ros-jazzy-ament-cmake = "*"
 ros-jazzy-ament-cmake-python = "*"
 ros-jazzy-rosidl-default-generators = "*"
 ros-jazzy-rosidl-default-runtime = "*"
+ros-jazzy-magic-enum = "*"
+ros-jazzy-urdf = "*"
 
 # build, lint, geographiclib
 cmake = "*"
@@ -45,11 +47,15 @@ assimp = "*"
 eigen = "*"
 opencv = "4.*"
 manif = "*"
+bullet = "*"
+libboost-devel = "*"
 
 [target.linux-64.dependencies]
 gcc_linux-64 = "*"
 gxx_linux-64 = "*"
 sysroot_linux-64 = "2.28.*"
+tbb = "*"
+tbb-devel = "*"
 
 [target.osx.dependencies]
 c-compiler = "*"

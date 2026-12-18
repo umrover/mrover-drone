@@ -16,6 +16,7 @@ endif ()
 find_package(ament_cmake REQUIRED)
 
 # skip building viewer if Dawn/ImGui haven't been fetched
+find_package(Threads QUIET)
 list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_LIST_DIR}/../deps/dawn-prebuilt")
 find_package(Dawn QUIET)
 if (NOT Dawn_FOUND OR NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/../deps/imgui-src/imgui.cpp")
@@ -42,6 +43,7 @@ find_package(magic_enum REQUIRED)
 
 # Graphics / math dependencies (from Pixi)
 find_package(Assimp NAMES Assimp assimp REQUIRED)
+find_package(Bullet REQUIRED)
 find_package(glfw3 REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(OpenCV REQUIRED)
@@ -86,8 +88,9 @@ file(GLOB LIE_SOURCES CONFIGURE_DEPENDS lie/*.cpp)
 if (LIE_SOURCES)
     add_library(lie STATIC ${LIE_SOURCES})
     target_include_directories(lie PUBLIC ${CMAKE_CURRENT_LIST_DIR}/lie)
+    target_link_libraries(lie Eigen3::Eigen)
     if (manif_found)
-        target_link_libraries(lie PUBLIC MANIF::manif)
+        target_link_libraries(lie MANIF::manif)
     endif ()
     ament_target_dependencies(lie rclcpp geometry_msgs tf2 tf2_ros)
 endif()
@@ -98,12 +101,13 @@ add_executable(drone_viewer ${SIM_SOURCES})
 target_precompile_headers(drone_viewer PRIVATE simulator/pch.hpp)
 target_include_directories(drone_viewer PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}
+    ${CMAKE_CURRENT_LIST_DIR}/lie
     ${CMAKE_CURRENT_LIST_DIR}/simulator
     ${CMAKE_CURRENT_LIST_DIR}/units
     ${CMAKE_CURRENT_LIST_DIR}/loop_profiler
     ${CMAKE_CURRENT_LIST_DIR}/parameter_utils
 )
-target_include_directories(drone_viewer SYSTEM PRIVATE ${OpenCV_INCLUDE_DIRS})
+target_include_directories(drone_viewer SYSTEM PRIVATE ${BULLET_INCLUDE_DIRS} ${OpenCV_INCLUDE_DIRS})
 
 ament_target_dependencies(drone_viewer
     rclcpp rclcpp_components nav_msgs sensor_msgs geometry_msgs
