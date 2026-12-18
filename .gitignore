@@ -66,3 +66,4 @@ compile_commands.json
 
 deps/dawn-prebuilt/
 deps/imgui-src/
+imgui.ini
