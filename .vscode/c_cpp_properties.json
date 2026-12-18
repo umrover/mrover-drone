@@ -1,24 +1,16 @@
 {
     "configurations": [
         {
-            "name": "ROS",
-            "browse": {
-                "databaseFilename": "${default}",
-                "limitSymbolsToIncludedHeaders": false
-            },
-            "includePath": [
-                "${HOME}/ros2_ws/install/px4_ros2_cpp/include/**",
-                "${HOME}/ros2_ws/install/px4_msgs/include/**",
-                "/opt/ros/humble/include/**",
-                "${HOME}/ros2_ws/src/mrover_drone/deps/Micro-XRCE-DDS-Agent/include/**",
-                "${HOME}/ros2_ws/src/mrover_drone/drone_fc/include/**",
-                "${HOME}/ros2_ws/src/mrover_drone/drone_gs/include/**",
-                "/usr/include/**"
+            "name": "Pixi ROS 2 Jazzy",
+            "compileCommands": [
+                "${workspaceFolder}/drone_viewer/compile_commands.json",
+                "${workspaceFolder}/drone_gs/compile_commands.json",
+                "${workspaceFolder}/drone_fc/compile_commands.json"
             ],
-            "intelliSenseMode": "gcc-x64",
-            "compilerPath": "/usr/bin/gcc",
-            "cStandard": "gnu11",
-            "cppStandard": "c++14"
+            "intelliSenseMode": "linux-gcc-x64",
+            "compilerPath": "${workspaceFolder}/.pixi/envs/default/bin/x86_64-conda-linux-gnu-g++",
+            "cStandard": "c17",
+            "cppStandard": "c++23"
         }
     ],
     "version": 4

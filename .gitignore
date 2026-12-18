@@ -63,3 +63,7 @@ venv/
 .ruff_cache/
 .mypy_cache/
 compile_commands.json
+
+deps/dawn-prebuilt/
+deps/imgui-src/
+imgui.ini
