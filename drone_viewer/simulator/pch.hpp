@@ -81,14 +81,3 @@
 #include <manif/manif.h>
 #include <parameter.hpp>
 #include <point.hpp>
-
-#include <mrover/msg/calibration_status.hpp>
-#include <mrover/msg/controller_state.hpp>
-#include <mrover/msg/ik.hpp>
-#include <mrover/msg/image_target.hpp>
-#include <mrover/msg/image_targets.hpp>
-#include <mrover/msg/position.hpp>
-#include <mrover/msg/throttle.hpp>
-#include <mrover/msg/velocity.hpp>
-#include <mrover/srv/ik_mode.hpp>
-#include <mrover/srv/toggle_object_detector.hpp>
