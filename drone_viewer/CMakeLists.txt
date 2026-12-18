@@ -124,5 +124,6 @@ target_link_libraries(drone_viewer
 
 install(TARGETS drone_viewer DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY simulator/shaders DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY urdf DESTINATION share/${PROJECT_NAME})
 
 ament_package()

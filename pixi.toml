@@ -19,6 +19,7 @@ ros-jazzy-rosidl-default-generators = "*"
 ros-jazzy-rosidl-default-runtime = "*"
 ros-jazzy-magic-enum = "*"
 ros-jazzy-urdf = "*"
+ros-jazzy-xacro = "*"
 
 # build, lint, geographiclib
 cmake = "*"

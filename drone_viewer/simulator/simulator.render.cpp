@@ -4,7 +4,7 @@
 
 namespace mrover {
 
-    static std::string const MESHES_PATH = "package://mrover/urdf/meshes/primitives";
+    static std::string const MESHES_PATH = "package://drone_viewer/urdf/meshes/primitives";
     static std::string const CUBE_PRIMITIVE_URI = std::format("{}/cube.fbx", MESHES_PATH);
     static std::string const SPHERE_PRIMITIVE_URI = std::format("{}/sphere.fbx", MESHES_PATH);
     static std::string const CYLINDER_PRIMITIVE_URI = std::format("{}/cylinder.fbx", MESHES_PATH);

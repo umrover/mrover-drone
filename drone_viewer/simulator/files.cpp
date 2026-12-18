@@ -4,7 +4,7 @@ namespace mrover {
 
     constexpr static auto PACKAGE_URI_PREFIX = "package://"sv;
     constexpr static auto FILE_URI_PREFIX = "file://"sv;
-    constexpr static auto TEXTURE_URI_PREFIX = "package://mrover/urdf/textures"sv;
+    constexpr static auto TEXTURE_URI_PREFIX = "package://drone_viewer/urdf/textures"sv;
 
     auto performXacro(std::filesystem::path const& path) -> std::string {
         // "xacro" is a Python library so unfortunately we have to run it as a subprocess
