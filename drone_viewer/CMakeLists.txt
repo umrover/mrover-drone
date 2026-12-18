@@ -79,7 +79,7 @@ add_library(webgpu_hpp INTERFACE)
 target_include_directories(webgpu_hpp SYSTEM INTERFACE ${CMAKE_CURRENT_LIST_DIR}/../deps/webgpuhpp)
 add_subdirectory(
     ${CMAKE_CURRENT_LIST_DIR}/../deps/glfw3webgpu
-    ${CMAKE_CURRENT_LIST_DIR}/glfw3webgpu-build
+    ${CMAKE_CURRENT_BINARY_DIR}/glfw3webgpu-build
     EXCLUDE_FROM_ALL
     SYSTEM)
 
