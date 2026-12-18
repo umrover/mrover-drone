@@ -39,7 +39,7 @@ namespace mrover {
             initRender();
 
             initUrdfsFromParams(DEFAULT_MAP);
-            
+
         } catch (std::exception const& e) {
             RCLCPP_FATAL_STREAM(get_logger(), e.what());
             rclcpp::shutdown();

@@ -34,7 +34,7 @@ cap.set(cv.CAP_PROP_FPS, fps)
 
 
 # Define the codec and create VideoWriter object
-fourcc = cv.VideoWriter_fourcc(*"mp4v")
+fourcc = cv.VideoWriter.fourcc(*"mp4v")
 
 
 def create_writer():
